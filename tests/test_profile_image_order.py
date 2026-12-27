@@ -48,8 +48,11 @@ def test_profile_replace_keeps_old_image_when_db_update_fails(client, app, monke
 
     assert os.path.exists(old_disk)
     me = client.get("/api/me").json["user"]
+    assert me is not None
     assert me["profile_image"] == old_relpath
-    assert get_user_by_id(me["id"])["profile_image"] == old_relpath
+    stored = get_user_by_id(me["id"])
+    assert stored is not None
+    assert stored["profile_image"] == old_relpath
 
 
 def test_profile_replace_removes_old_image_after_db_success(client):
