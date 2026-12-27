@@ -6,6 +6,7 @@ Lightweight OIDC helpers (no hard dependency on external SDK).
 from __future__ import annotations
 
 import json
+import logging
 import secrets
 import time
 import urllib.parse
@@ -15,11 +16,15 @@ from typing import Any
 
 import jwt
 
+logger = logging.getLogger(__name__)
+
 _JWKS_SET_CACHE: dict[str, dict[str, Any]] = {}
 _JWKS_SET_CACHE_LOCK = Lock()
 
 
 def _fetch_json(url: str, timeout: int = 10) -> dict[str, Any]:
+    if url.startswith("http://"):
+        logger.warning(f"OIDC fetch over plain HTTP (MITM-able): {url}")
     req = urllib.request.Request(url, method="GET")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         payload = resp.read().decode("utf-8")

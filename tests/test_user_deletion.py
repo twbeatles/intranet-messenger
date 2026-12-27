@@ -224,6 +224,48 @@ def test_oidc_linked_account_delete_flow(client):
     assert get_user_by_id(user_id) is None
 
 
+def test_user_deletion_logs_key_rotation_failure(client, app, monkeypatch):
+    """ISSUE-002: 탈퇴 시 회전 실패는 key_rotation_failed 감사 로그로 남는다."""
+    import app.models.rooms as rooms_module
+    from app.models import create_room, delete_user, get_admin_audit_logs
+
+    client.post('/api/register', json={
+        'username': 'rotate_fail_owner',
+        'password': 'password123',
+        'nickname': 'Rotate Fail Owner'
+    })
+    client.post('/api/register', json={
+        'username': 'rotate_fail_member',
+        'password': 'password123',
+        'nickname': 'Rotate Fail Member'
+    })
+    client.post('/api/login', json={
+        'username': 'rotate_fail_owner',
+        'password': 'password123'
+    })
+    owner_id = client.get('/api/me').json['user']['id']
+    member_id = next(u['id'] for u in client.get('/api/users').json if u['username'] == 'rotate_fail_member')
+
+    room_id = create_room('rotate-fail-room', 'group', owner_id, [owner_id, member_id])
+    assert room_id
+
+    monkeypatch.setattr(rooms_module, "rotate_room_key", lambda *args, **kwargs: None)
+
+    success, error = delete_user(owner_id, 'password123')
+    assert success, error
+
+    logs = get_admin_audit_logs(room_id=room_id, limit=50)
+    matches = [
+        log for log in logs
+        if log.get('action') == 'key_rotation_failed'
+        and (log.get('metadata') or {}).get('source') == 'delete'
+    ]
+    assert matches
+    # 탈퇴자는 FK에 걸리므로 잔존 멤버가 보고자로, 탈퇴자 ID는 메타데이터에 남는다.
+    assert matches[0]['metadata'].get('deleted_user_id') == owner_id
+    assert matches[0]['actor_user_id'] == member_id
+
+
 def test_local_account_cannot_delete_with_oidc_confirm_only(client):
     """일반 계정은 oidc_confirm만으로 탈퇴할 수 없다."""
     client.post('/api/register', json={

@@ -40,6 +40,26 @@ def backup_sqlite(src: Path, dst: Path):
         src_conn.close()
 
 
+def _control_port() -> int:
+    try:
+        from config import CONTROL_PORT
+
+        return int(CONTROL_PORT)
+    except Exception:
+        return 5001
+
+
+def _is_server_running(port: int, timeout: float = 2.0) -> bool:
+    """제어 포트에 TCP 연결이 되면 서버 실행 중으로 판단한다."""
+    import socket
+
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
 def main() -> int:
     default_db, default_uploads = _import_defaults()
 
@@ -60,6 +80,10 @@ def main() -> int:
     if not uploads_path.exists():
         print(f"[ERROR] Upload directory not found: {uploads_path}")
         return 1
+
+    if _is_server_running(_control_port()):
+        print("[WARN] Server appears to be running. uploads/ snapshot may race with live writes;")
+        print("       stop the server first for a fully consistent backup.")
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     label = f"_{args.label.strip()}" if args.label.strip() else ""

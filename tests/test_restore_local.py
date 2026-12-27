@@ -109,6 +109,44 @@ def test_restore_clears_wal_and_separates_snapshot(tmp_path, monkeypatch):
     assert list(backup_dir.glob("pre_restore_snapshot_*")) == []
 
 
+def _load_verify_module():
+    path = REPO_ROOT / "scripts" / "verify_restore.py"
+    spec = importlib.util.spec_from_file_location("verify_restore_under_test", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_verify_fails_when_room_keys_missing(tmp_path, monkeypatch):
+    """ISSUE-001: room_keys 없는 DB는 검증 실패해야 한다."""
+    verify = _load_verify_module()
+
+    db_path = tmp_path / "messenger.db"
+    uploads_dir = tmp_path / "uploads"
+    uploads_dir.mkdir(parents=True)
+    conn = sqlite3.connect(str(db_path))
+    try:
+        for table in sorted(verify.REQUIRED_TABLES - {"room_keys"}):
+            conn.execute(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY)")
+        conn.commit()
+    finally:
+        conn.close()
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "verify_restore.py",
+            "--db-path",
+            str(db_path),
+            "--uploads-dir",
+            str(uploads_dir),
+        ],
+    )
+    assert verify.main() == 1
+
+
 def test_restore_refuses_when_server_running(tmp_path, monkeypatch):
     restore = _load_restore_module()
 

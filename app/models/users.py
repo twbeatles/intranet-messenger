@@ -497,15 +497,62 @@ def delete_user(user_id, password=None):
         cursor.execute("DELETE FROM message_reactions WHERE user_id = ?", (user_id,))
         cursor.execute("DELETE FROM pinned_messages WHERE pinned_by = ?", (user_id,))
         cursor.execute("DELETE FROM room_members WHERE user_id = ?", (user_id,))
+        rotation_failed_rooms: list[int] = []
         for room_id in affected_membership_rooms:
             cursor.execute("SELECT 1 FROM rooms WHERE id = ?", (room_id,))
             if not cursor.fetchone():
                 continue
             cursor.execute("SELECT COUNT(*) FROM room_members WHERE room_id = ?", (room_id,))
             if cursor.fetchone()[0] > 0:
-                rotate_room_key(room_id, conn=conn)
+                if not rotate_room_key(room_id, conn=conn):
+                    rotation_failed_rooms.append(room_id)
+        if rotation_failed_rooms:
+            # 감사 로그는 사용자 행 삭제 전에 같은 트랜잭션에 함께 기록한다.
+            # 탈퇴자는 actor/target FK에 걸리므로 잔존 멤버를 actor로 쓰고
+            # 탈퇴자 ID는 메타데이터로 남긴다.
+            try:
+                import json
+
+                for failed_room_id in rotation_failed_rooms:
+                    cursor.execute(
+                        """
+                        SELECT user_id FROM room_members
+                        WHERE room_id = ?
+                        ORDER BY CASE WHEN COALESCE(role, 'member') = 'admin' THEN 0 ELSE 1 END,
+                                 user_id ASC
+                        LIMIT 1
+                        """,
+                        (failed_room_id,),
+                    )
+                    reporter = cursor.fetchone()
+                    if reporter is None:
+                        continue
+                    cursor.execute(
+                        """
+                        INSERT INTO admin_audit_logs
+                            (room_id, actor_user_id, target_user_id, action, metadata_json)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                        (
+                            failed_room_id,
+                            reporter["user_id"],
+                            None,
+                            "key_rotation_failed",
+                            json.dumps(
+                                {"source": "delete", "deleted_user_id": user_id},
+                                ensure_ascii=False,
+                            ),
+                        ),
+                    )
+            except Exception as audit_exc:
+                logger.warning(f"Rotation failure audit logging failed: {audit_exc}")
+            logger.warning(
+                "Failed to rotate room key after user deletion: user_id=%s, rooms=%s",
+                user_id,
+                rotation_failed_rooms,
+            )
         cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
-        
+
         conn.commit()
         invalidate_user_cache(user_id)
         logger.info(f"User {user_id} deleted with all related data cleaned up")

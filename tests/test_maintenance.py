@@ -104,3 +104,55 @@ def test_cleanup_old_access_logs(app):
         
         # 오래된 로그 1개가 삭제되었어야 함
         assert count_after == count_before - 1, "오래된 로그가 정리되지 않음"
+
+
+def test_retention_keeps_file_with_live_message(app):
+    """ISSUE-003: 메시지가 만료되지 않았으면 파일 행·바이트가 남는다."""
+    import os
+    from datetime import datetime, timedelta
+
+    with app.app_context():
+        from app.models import cleanup_retention_data, get_db
+        from app.services.runtime_paths import get_upload_folder
+
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("INSERT INTO users (username, password_hash, nickname) VALUES (?, ?, ?)",
+                       ('retention_user', 'hash', 'Retention User'))
+        user_id = cursor.lastrowid
+        cursor.execute("INSERT INTO rooms (name, type, created_by) VALUES (?, ?, ?)",
+                       ('Retention Room', 'group', user_id))
+        room_id = cursor.lastrowid
+        cursor.execute("INSERT INTO room_members (room_id, user_id) VALUES (?, ?)",
+                       (room_id, user_id))
+        recent = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        cursor.execute('''
+            INSERT INTO messages (room_id, sender_id, content, message_type, file_path, file_name, created_at)
+            VALUES (?, ?, ?, 'file', ?, ?, ?)
+        ''', (room_id, user_id, 'fresh file', 'retention.bin', 'retention.bin', recent))
+        message_id = cursor.lastrowid
+        cursor.execute('''
+            INSERT INTO room_files (room_id, uploaded_by, file_path, file_name, message_id)
+            VALUES (?, ?, ?, ?, ?)
+        ''', (room_id, user_id, 'retention.bin', 'retention.bin', message_id))
+        old_upload = (datetime.now() - timedelta(days=10)).strftime('%Y-%m-%d %H:%M:%S')
+        cursor.execute("UPDATE room_files SET uploaded_at = ? WHERE message_id = ?",
+                       (old_upload, message_id))
+        conn.commit()
+
+        upload_folder = get_upload_folder()
+        disk_path = os.path.join(upload_folder, 'retention.bin')
+        with open(disk_path, 'wb') as fh:
+            fh.write(b'retention-bytes')
+
+        result = cleanup_retention_data(1)
+
+        # 정리 워커가 스레드 DB를 닫으므로 새로 조회한다.
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT file_path FROM messages WHERE id = ?", (message_id,))
+        assert cursor.fetchone()['file_path'] == 'retention.bin'
+        cursor.execute("SELECT COUNT(*) AS cnt FROM room_files WHERE message_id = ?", (message_id,))
+        assert cursor.fetchone()['cnt'] == 1
+        assert os.path.exists(disk_path)
+        assert result == {"messages": 0, "files": 0}

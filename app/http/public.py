@@ -26,6 +26,7 @@ from app.oidc import (
     oidc_enabled,
 )
 from app.services.runtime_config import build_public_config
+from app.services.session_tokens import rotate_session_id
 
 try:
     from config import MAX_CONTENT_LENGTH, SOCKET_SEND_MESSAGE_PER_MINUTE
@@ -127,6 +128,7 @@ def oidc_callback():
 
         session.clear()
         session.permanent = True
+        rotate_session_id()
         session["user_id"] = user["id"]
         session["username"] = user["username"]
         session["nickname"] = user.get("nickname", user["username"])

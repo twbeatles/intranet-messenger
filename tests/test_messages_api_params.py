@@ -54,3 +54,38 @@ def test_get_messages_limit_and_include_meta(client):
     assert len(data2["messages"]) <= 10
     assert "members" in data2
     assert "encryption_key" in data2
+
+
+def test_unread_count_consistent_across_include_meta(client):
+    """ISSUE-004: include_meta 0/1 분기의 unread_count가 일치한다."""
+    _register(client, "unread_owner", nickname="UO")
+    _register(client, "unread_late", nickname="UL")
+
+    assert _login(client, "unread_owner").status_code == 200
+    users = client.get("/api/users").json
+    late = next(u for u in users if u["username"] == "unread_late")
+
+    resp = client.post("/api/rooms", json={"name": "unread-room", "members": []})
+    assert resp.status_code == 200
+    room_id = resp.json["room_id"]
+
+    from app.models.messages import create_message
+    from app.models.rooms import invite_members_with_key_rotation
+
+    with client.application.app_context():
+        msg = create_message(
+            room_id=room_id,
+            sender_id=client.get("/api/me").json["user"]["id"],
+            content="before-invite",
+            message_type="text",
+            encrypted=False,
+        )
+        assert msg and msg["id"]
+        # 늦게 가입한 멤버는 초대 전 메시지를 볼 수 없어 미읽음에도 잡히지 않는다.
+        rotation, added, error_code = invite_members_with_key_rotation(room_id, [late["id"]])
+        assert error_code == "" and added == [late["id"]]
+
+    with_meta = client.get(f"/api/rooms/{room_id}/messages").json["messages"]
+    without_meta = client.get(f"/api/rooms/{room_id}/messages?include_meta=0").json["messages"]
+    assert len(with_meta) == len(without_meta) == 1
+    assert with_meta[0]["unread_count"] == without_meta[0]["unread_count"] == 0

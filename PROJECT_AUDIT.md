@@ -1,236 +1,271 @@
 # Project Audit
 
-감사 일자: 2026-10-04
-감사 범위: 기능 구현·런타임 안정성 (보안 경계, 동시성, 데이터 흐름, 복구, 문서 정합성)
-감사 방식: `README.md`·`CLAUDE.md`·`implementation_gap_review_2026-04-27.md`·`docs/BACKUP_RUNBOOK.md` 선독 → CodeGraph MCP 구조/호출 분석 → `Select-String`·파일 열람으로 보완 → pytest·`npm run check:js`·pyright 실행 검증
-제약 준수: 코드 수정 없음, destructive 명령 없음, production 데이터 변경 없음, 미실행 테스트 기재 없음
+감사 일자: 2026-12-27
+감사 범위: 기능 구현·런타임 안정성 (정확성, 동시성, 무결성, 복구, 보안 경계, 문서 정합성)
+감사 방식: `README.md`·`AGENTS.md`·`claude.md`·`gemini.md`·`implementation_gap_review_2026-04-27.md`·`docs/BACKUP_RUNBOOK.md` 선독 → CodeGraph MCP로 진입점·핵심 모듈·호출 관계·상태 변경 추적 → 실제 코드·테스트 교차 검증 → pytest·`npm run check:js`·pyright 실행, 선별 재현 스크립트 실행
+감사 수행 시 준수: 제품 코드 수정 없음, 운영 데이터 변경 없음, 패키지 설치 없음, 실행하지 않은 테스트 기재 없음 (2026-12-27 조치는 별도 변경 세트로 적용)
 
-> 참고: 루트에 2026-06-25자 `PROJECT_AUDIT.md`가 이미 존재했고, 그 문서의 개선 권고(초대 트랜잭션화, Redis 경고/`REQUIRE_REDIS_STATE`, relay rate limit, `refreshPendingMessageDecryption`, experimental race guard 등)가 현재 코드에 반영되어 있음을 확인했다. 본 문서는 그 후속 상태에 대한 새로운 원샷 감사로 기존 문서를 대체한다.
+## Remediation Status (2026-12-27)
 
-## Remediation Status (2026-10-04)
-
-본 문서의 모든 High-Risk Issues와 확인된 Gap이 아래와 같이 조치되었다.
+본 감사에서 지적된 6건과 문서·GAP 후속을 아래와 같이 조치했다.
 
 | 항목 | 상태 | 검증 |
-|------|------|------|
-| ISSUE-001 그린렛-로컬 커넥션 + BEGIN 실패 명시화 | ✅ `app/models/base.py`, `app/models/rooms.py` | `tests/test_project_audit_remediation.py` (그린렛 병렬 + BEGIN 실패 + 단일 요청 동일 버전) |
-| ISSUE-002 탈퇴 첨부 정합성 + sender FK 마이그레이션 | ✅ `app/models/users.py`, `app/models/base.py` | `tests/test_user_deletion.py` (참조 정리 + 구 스키마 마이그레이션) |
-| ISSUE-003 복원 WAL/서버감지/스냅샷 분리 | ✅ `scripts/restore_local.py` | `tests/test_restore_local.py` (신규) |
-| ISSUE-004 rotate 실패 가시화 | ✅ `app/http/rooms.py` (경고 + `key_rotation_failed` audit) | `tests/test_kick_member.py` |
-| ISSUE-005 스캔 temp 정리 + purge quarantine 포함 | ✅ `app/upload_scan.py`, `app/upload_tokens.py` | `tests/test_upload_tokens.py` |
-| ISSUE-006 검색 fallback 이스케이프 | ✅ `app/models/messages.py` | `tests/test_search_limit_clamp.py` |
-| OIDC 연동 계정 탈퇴 경로 | ✅ `app/models/users.py`, `app/http/auth.py` (`oidc_confirm`) | `tests/test_user_deletion.py` |
-| limiter redis 폴백 경고 | ✅ `app/bootstrap/runtime.py` | 로그 경로 (단위 테스트 없음) |
-| 레거시 아카이브 | ✅ `archive/legacy-models/` 이동 + spec 제외 | 전체 스위트 |
-| server.py 배너 + AGENTS.md | ✅ 문구 정정 + `AGENTS.md` 신설 | — |
-| 스캔 job 재시도/취소 API + 프론트 facade | ✅ `app/http/uploads.py`, `static/js/services/upload-service.js` | `tests/test_upload_scan_jobs.py`, smoke 계약 테스트 |
-| 경량 E2E smoke | ✅ `tests/test_e2e_smoke.py` (소켓 클라이언트 기반) | 1 passed |
+|---|---|---|
+| ISSUE-001 복원 검증 `room_keys` 누락 | `scripts/verify_restore.py` 필수 테이블에 `room_keys` 추가, `README.md` 11종→12종 정정 | `tests/test_restore_local.py`에 실패 케이스 추가 |
+| ISSUE-002 탈퇴 경로 회전 불가시 | `delete_user`에서 실패 방 수집 후 `key_rotation_failed` 감사 로그 기록 | `tests/test_user_deletion.py`에 감사 로그 케이스 추가 |
+| ISSUE-003 보존 정책 시각차 | 파일은 메시지 수명 추종·고아 행만 UTC 판정으로 변경 | `tests/test_maintenance.py`에 잔존 케이스 추가 |
+| ISSUE-004 미읽음 이중 계산 | `include_meta=0` 분기를 1 분기 규칙으로 통합, 미사용 import 제거 | `tests/test_messages_api_params.py`에 일치 케이스 추가 |
+| ISSUE-005 투표 교체 경합 | `vote_poll`에 `BEGIN IMMEDIATE` 직렬화 + 조회 함수 미커밋 UPDATE 확정 | `tests/test_polls.py`에 병렬 투표 케이스 추가 |
+| ISSUE-006 프로필 교체 순서 | DB 성공 후 구 파일 삭제, 실패 시 신 파일 정리 | `tests/test_profile_image_order.py` 신규 |
+| OIDC 비밀번호 변경 안내 | SSO 연동 계정 실패 시 IdP 관리 문구 추가 | 기존 auth 테스트 유지 |
+| 라이브 백업 경고 | `backup_local.py` 실행 중 서버 경고 + 런북 메모 | `tests/test_backup_local.py` 신규 |
 
-추가 발견 (감사 문서에 없던 실제 버그): 메시지가 있는 사용자는 `messages.sender_id` FK 때문에 탈퇴 자체가 실패했음. sender FK 제거 마이그레이션으로 해소.
+> 참고: 루트에 2026-10-04자 `PROJECT_AUDIT.md`가 존재했고, 그 문서의 High/Low 이슈 6건과 확인된 Gap은 본 감사에서 해소 여부를 전수 재확인했다. 결과는 §4 앞의 "이전 지적 해소 상태"에 정리했으며, 본 문서는 그 후속 상태에 대한 새로운 원샷 감사로 기존 문서를 대체한다.
 
-최종 검증 (2026-10-04): `npm run check:js` pass, `pytest tests -q` **134 passed**, targeted 3종 **19 passed**, `pyright app gui` **0 errors, 0 warnings**.
+## 이전 지적 해소 상태 (2026-10-04 문서 대비)
+
+| 이전 항목 | 현재 상태 |
+|---|---|
+| ISSUE-001 그린렛 커넥션 공유 | 해소. `app/models/base.py:32-52`가 `gevent.local` 기반 `_ConnectionLocal`로 교체됨 |
+| ISSUE-002 탈퇴 첨부 참조 정리 | 해소. `app/models/users.py:483-493`에서 메시지 `file_path`·`file_name`을 함께 NULL 처리 |
+| ISSUE-003 복원 WAL·서버 감지·스냅샷 | 해소. `scripts/restore_local.py`에 체크포인트·실행 중 서버 차단·형제 디렉토리 스냅샷이 들어 있음 |
+| ISSUE-004 로테이션 실패 가시화 | 부분 해소. leave/kick은 경고 응답+감사 로그(`app/http/rooms.py:59-73, 224-234, 263-281`)를 갖추나, 탈퇴 경로는 best-effort로 남음 → 본 감사 [ISSUE-002]로 계승 |
+| ISSUE-005 스캔 temp·purge | 해소. 예외 경로 정리(`app/upload_scan.py:242-251`), `quarantine/` 포함 purge(`app/upload_tokens.py:27-46`), 재시도·취소 API(`app/http/uploads.py:164-193`) 확인 |
+| ISSUE-006 검색 LIKE 이스케이프 | 해소. 일반 검색 fallback에 `_like_escape`+`ESCAPE` 적용(`app/models/messages.py:441-471`) |
+| OIDC 탈퇴 불가 | 해소. `oidc_confirm` 대체 경로(`app/http/auth.py:136-143`, `delete_user`의 SSO 면제) 확인 |
+| limiter redis 폴백 경고 | 해소. `app/bootstrap/runtime.py:153-163`에 경고+폴백 명시 |
+| 서버 배너 E2E 표기 | 해소. `server.py:81`이 "서버 관리형 방 키"로 정정됨 |
 
 ## 1. Executive Summary
 
-- 프로젝트 전체 상태: Flask + Socket.IO(gevent) 실시간 메신저. 멤버십 기반 방 키 로테이션(`messages.key_version >= room_members.joined_key_version`), 서버 권위 소켓 이벤트, 업로드 토큰 1회성 소비, 삭제 첨부 검색 제외 등 핵심 계약이 구현되어 있고 회귀 테스트로 뒷받침된다. 이번 감사 시점 전체 스위트가 녹색이다.
-- 전체 위험도: **단일 프로세스 기준 Medium, gevent 동시 부하 또는 복원 절차 기준 Medium~High**
-- 가장 중요한 문제 3~5개:
-  1. gevent 그린렛이 `threading.local` DB 커넥션을 공유해 초대 원자성 등 트랜잭션 경계가 훼손될 수 있음 (High/Likely)
-  2. 회원 탈퇴 시 첨부 파일 바이트는 삭제되지만 메시지의 `file_path`가 남아 깨진 첨부 참조가 남음 (Medium/Confirmed)
-  3. `scripts/restore_local.py`가 SQLite WAL/`-shm`을 처리하지 않고 실행 중 서버도 검사하지 않음 (Medium/Confirmed)
-  4. 강퇴/나가기 후 키 로테이션 실패가 경고 로그로만 끝나 구 키가 유지됨 (Medium/Likely)
-  5. OIDC 전용 계정은 비밀번호를 몰라 계정 탈퇴·비밀번호 변경이 불가함 (Medium/Confirmed Gap)
-- 데이터 손상/유실 가능성 여부: **있음 (조건부)** — 복원 절차의 WAL 잔류, 탈퇴자의 공유 첨부 바이트 삭제, 동시 쓰기 시 트랜잭션 interleaving이 해당 조건에서 데이터 무결성을 해칠 수 있다. 평상시 단일 사용자 순차 사용에서는 유실 경로가 확인되지 않았다.
-- 가장 먼저 수정해야 할 영역: DB 쓰기 경로의 그린렛-안전성(커넥션 공유 제거 또는 쓰기 직렬화)과 탈퇴 시 첨부 정합성.
+프로젝트는 Flask + Socket.IO(gevent) 기반 사내 메신저다. 멤버십 기반 방 키 로테이션(`messages.key_version >= room_members.joined_key_version`), 서버 권위 소켓 이벤트, 업로드 토큰 1회성 소비, 삭제 첨부 검색 제외 등 핵심 계약이 구현되어 있고 회귀 테스트로 뒷받침된다. 이전 감사의 구조적 문제(그린렛 커넥션 공유, 복원 WAL 처리, 탈퇴 첨부)가 실제로 해소된 것을 코드와 테스트로 확인했다.
+
+전체 위험도는 **단일 프로세스 기준 Medium**이다. 평상시 순차 사용에서는 데이터 유실 경로가 확인되지 않았다. 다만 복원 검증 스크립트가 방 키 테이블 부재를 통과시키는 문제(§4 [ISSUE-001])는 복구 신뢰를 직접 위협하므로 복원 절차를 돌리기 전에 먼저 고쳐야 한다.
+
+가장 중요한 문제 3개:
+
+1. `verify_restore.py`가 `room_keys` 테이블 부재를 검사하지 않아 깨진 백업도 `[OK]`로 통과시킨다 (Medium/Confirmed, 실행 재현).
+2. 탈퇴 경로의 키 회전이 best-effort로 남아 실패해도 조용히 구 키가 유지된다 (Medium/Likely, 이전 ISSUE-004의 잔여분).
+3. 보존 정책(`RETENTION_DAYS>0`) 사용 시 UTC 기준 업로드 시각과 KST 기준 메시지 시각의 차이로 파일이 메시지보다 먼저 지워져 깨진 첨부가 생긴다 (Low/Likely, 기본값 0이라 평소에는 dormant).
+
+데이터 손상 가능성은 **조건부로만 존재**한다. 위 1번(복원 검증 우회 후 복원), 3번(보존 정책 사용 시)이 해당 조건이며, 통상 운영(기본 설정·순차 사용)에서는 유실 경로를 확인하지 못했다.
 
 ## 2. Project Understanding
 
-- 프로젝트 목적: 사내 실시간 채팅(방/파일/핀/리액션/투표/검색/멘션), PyQt6 서버 관리 GUI, PyInstaller 단일 실행 배포, SQLite + 로컬 `uploads/` 기반 단일 서버 우선 설계. 방 키는 서버가 관리하고 멤버 범위로 keyring을 전달하는 모델(서버-블라인드 E2E가 아님).
-- 주요 entrypoint: `server.py` (GUI 기본, `--cli` 서버, `--worker` 런처) → `app/__init__.py::create_app()` → `app/factory.py::build_app()`.
-- 핵심 모듈:
-  - `app/bootstrap/` — `runtime.py`(Flask/세션/StateStore/Redis 경고), `socketio_config.py`, `workers.py`(maintenance + AV 스캔 워커), `hooks.py`(세션 강제·teardown·보안 헤더)
-  - `app/http/` — `auth.py`(가입/로그인/탈퇴), `rooms.py`(방/초대/강퇴/나가기), `messages.py`(조회/수정/삭제/검색/리액션), `uploads.py`(업로드/다운로드/파일 삭제), `collaboration.py`(핀/투표), `public.py`(OIDC)
-  - `app/socket_events/` — `messages.py`(send/edit/delete/reaction), `rooms.py`·`features.py`(relay + rate limit), `presence.py`, `connection.py`, `shared.py`(세션 토큰·rate limit)
-  - `app/models/` — `rooms.py`(키 로테이션·`invite_members_with_key_rotation`), `messages.py`(가시성·검색), `users.py`(인증·탈퇴), `files.py`, `base.py`(연결·init·정리)
-  - `app/upload_tokens.py` + `app/state_store.py`(TTL 300초 1회성 토큰), `app/crypto_manager.py`(마스터키 기반 방 키 암호화), `app/oidc.py`
-- 데이터 저장 방식: SQLite(WAL) 단일 파일 + `uploads/`(최상위 첨부, `profiles/`, `quarantine/`), Flask-Session 파일 캐시, StateStore(기본 in-memory, Redis 선택).
-- 외부 의존성: Flask-SocketIO/gevent, pycryptodome, bcrypt, PyJWT(선택 OIDC), ClamAV(선택, TCP), Redis(선택, 다중 워커용).
-- 핵심 실행 흐름:
-  - `POST /api/upload → issue_upload_token(StateStore, TTL 300s) → socket send_message에서 consume(1회성) → create_message(+room_files) → new_message broadcast`
-  - `초대/나가기/강퇴/탈퇴 → rotate_room_key → emit room_security_updated(사용자별 keyring) → 프론트 키 갱신 + pending 복호화 재시도`
-  - `조회/검색/파일/핀/리액션/답장/읽음/다운로드/수정·삭제 = messages.key_version >= joined_key_version + 삭제첨부 제외 공유 조건`
-  - `server.py --cli → create_app → init_db → maintenance worker → socketio.run`
+목적: 사내 실시간 채팅(방·파일·핀·리액션·투표·검색·멘션), PySide6 서버 관리 GUI, PyInstaller 단일 실행 배포, SQLite + 로컬 `uploads/` 기반 단일 서버 우선 설계. 방 키는 서버가 관리하고 멤버 범위로 keyring을 전달하는 모델(서버-블라인드 E2E가 아님).
+
+주요 진입점: `server.py` (GUI 기본, `--cli` 서버, `--worker` 런처) → `app/__init__.py::create_app()` → `app/factory.py::build_app()`.
+
+핵심 모듈:
+
+- `app/bootstrap/` — `runtime.py`(Flask·세션·StateStore·Redis 경고), `socketio_config.py`, `workers.py`(정리 워커), `hooks.py`(세션 강제·teardown·보안 헤더)
+- `app/http/` — `auth.py`(가입·로그인·탈퇴), `rooms.py`(방·초대·강퇴·나가기), `messages.py`(조회·수정·삭제·검색·리액션), `uploads.py`(업로드·다운로드·파일 삭제), `collaboration.py`(핀·투표), `profile.py`, `public.py`(OIDC)
+- `app/socket_events/` — `messages.py`(전송·수정·삭제·리액션), `rooms.py`·`features.py`(relay+rate limit), `presence.py`, `connection.py`, `shared.py`(세션 토큰·rate limit)
+- `app/models/` — `rooms.py`(키 로테이션·`invite_members_with_key_rotation`), `messages.py`(가시성·검색), `users.py`(인증·탈퇴), `files.py`, `polls.py`, `base.py`(연결·초기화·보존 정책)
+- `app/upload_tokens.py` + `app/state_store.py`(TTL 300초 1회성 토큰), `app/crypto_manager.py`(마스터키 기반 방 키 암호화), `app/oidc.py`
+
+저장 방식: SQLite(WAL) 단일 파일 + `uploads/`(최상위 첨부, `profiles/`, `quarantine/`), Flask-Session 파일 캐시, StateStore(기본 in-memory, Redis 선택).
+
+외부 의존성: Flask-SocketIO/gevent, pycryptodome, bcrypt(72바이트 상한 가드), PyJWT(선택 OIDC), ClamAV(선택, TCP), Redis(선택, 다중 워커용).
+
+핵심 실행 흐름:
+
+- `POST /api/upload → issue_upload_token(StateStore, TTL 300s) → socket send_message에서 consume(1회성) → create_message(+room_files) → new_message broadcast`
+- `초대/나가기/강퇴/탈퇴 → rotate_room_key → emit room_security_updated(사용자별 keyring) → 프론트 키 갱신`
+- `조회/검색/파일/핀/리액션/답장/읽음/다운로드/수정·삭제 = messages.key_version >= joined_key_version + 삭제첨부 제외 공유 조건`
+- `server.py --cli → create_app → init_db → 정리 워커 → socketio.run`
 
 ## 3. Audit Coverage & Limitations
 
-- 실제 확인한 주요 모듈: `app/http`(auth/rooms/messages/uploads), `app/models`(rooms/messages/users/files/base), `app/socket_events`(messages/features/rooms/shared), `app/upload_tokens.py`, `app/state_store.py`, `app/crypto_manager.py`, `app/oidc.py`, `app/bootstrap`(runtime/workers/hooks), `scripts/backup_local.py`·`restore_local.py`, `config.py`·`server.py`·`messenger.spec`, 프론트 소켓 런타임/초대·보안 핸들러(발췌).
-- CodeGraph로 분석한 호출 관계: entrypoint→factory→bootstrap/routes/sockets, `invite_members_with_key_rotation`·`rotate_room_key`·`can_user_see_message`·`consume_upload_token`·`sync_user_room_membership`·`get_db` blast radius, 레거시 `models_monolith` 중복 정의 존재 확인.
-- 실행한 테스트(모두 당일 실행, 결과 인용):
-  - `python -m pytest tests -q` → **115 passed** (147.9s, gevent monkey-patch 경고 1건만 기록, 기능 영향 없음)
-  - `pytest tests/test_feature_risk_review_implementation.py tests/test_upload_tokens.py tests/test_project_audit_remediation.py -q` → **15 passed**
-  - `npm run check:js` (eslint + tsc) → **pass**
-  - `pyright app gui` → **0 errors, 0 warnings**
-- 확인하지 못한 환경/외부 서비스: Redis 다중 워커 실제 구성, ClamAV 실연동 스캔, OIDC 실제 IdP, PyQt6 GUI 실기동(헤드리스), PyInstaller 빌드 산출물, gevent 동시 부하 재현, Windows 부팅 자동실행/방화벽 경로.
-- CodeGraph 또는 분석상의 한계: `muse.search`가 `static/js`에서 무응답이라 프론트 확인은 `Select-String`으로 대체했다. 동시성 이슈(ISSUE-001)는 코드 메커니즘까지만 확정하고 런타임 재현은 하지 않아 Likely로 표기했다. `app/legacy/models_monolith.py`는 런타임 미사용으로 보고 dead-code 취급하되 risk로 과장하지 않았다.
+실제로 확인한 모듈: `app/http`(auth/rooms/messages/uploads/collaboration/profile/public/common), `app/models`(rooms/messages/users/files/polls/base), `app/socket_events`(messages/features/rooms/presence/connection/shared/state), `app/upload_tokens.py`, `app/state_store.py`, `app/crypto_manager.py`, `app/oidc.py`, `app/bootstrap`(runtime/workers/hooks), `app/control_api.py`, `app/server_launcher.py`, `app/utils.py`, `scripts/backup_local.py`·`restore_local.py`·`verify_restore.py`, `config.py`·`server.py`·`messenger.spec`, 프론트 소켓·업로드·메시지 런타임(발췌).
 
-## 4. High-Risk Issues
+CodeGraph로 분석한 호출 관계: 진입점→팩토리→bootstrap/routes/sockets, `invite_members_with_key_rotation`·`rotate_room_key`·`can_user_see_message`·`consume_upload_token`·`delete_user`·`get_db`의 호출자와 영향 범위, `_is_localhost`·`update_last_read` 호출자, `uploaded_at`·`CURRENT_TIMESTAMP` 스키마. `static/js` 일부 확인은 CodeGraph 대신 저장소 내 검색으로 보완했다.
 
-### [ISSUE-001] gevent 그린렛 간 `threading.local` 커넥션 공유로 트랜잭션 경계 훼손 가능
+실행한 테스트(모두 당일 실행, 결과 인용):
 
-* **위치:** `app/models/base.py` — `_ConnectionLocal(threading.local)`, `get_db()` / `app/__init__.py` — `monkey.patch_all()` / `app/models/rooms.py` — `invite_members_with_key_rotation()`
-* **우선순위:** High
-* **신뢰도:** Likely
-* **문제:** CLI(권장 운영 모드)에서는 gevent monkey patch가 적용되고, `get_db()`는 `threading.local` 커넥션을 반환한다. gevent는 한 OS 스레드에서 다수 그린렛을 돌리므로 동시 요청/소켓 이벤트가 같은 `sqlite3` 커넥션 객체를 공유할 수 있다. `check_same_thread=False` + `busy_timeout`은 잠금 대기만 완화할 뿐 같은 커넥션 위의 인터리빙은 막지 못한다. 그린렛 B가 그린렛 A의 초대 트랜잭션 도중 `get_db()`를 얻으면 A의 커넥션을 재사용해 B의 `commit()`이 A의 부분 트랜잭션을 조기 확정하거나, B의 `BEGIN IMMEDIATE`가 "cannot start a transaction within a transaction"으로 실패하는데 초대/나가기 코드는 이를 bare `except: pass`로 삼켜 경계가 깨진 채 진행한다.
-* **발생 조건:** gevent 모드(CLI)에서 DB 쓰기가 겹칠 때 — 동시 초대, 초대+메시지 전송, maintenance purge와 업로드 경합 등.
-* **영향:** 2026-06-25 remediation으로 확보한 초대 원자성(`BEGIN IMMEDIATE` + 단일 commit)이 무력화되어 `joined_key_version` 불일치(과거 히스토리 과다 노출) 또는 "Recursive use of cursors" 계열 메시지 저장 실패가 가능.
-* **근거:** `base.py:32-38`(threading.local), `app/__init__.py:25-32`(CLI에서 patch 적용, GUI에서만 SKIP), `rooms.py:260-308`(`BEGIN IMMEDIATE` + swallow + 공유 `conn.commit()`), `hooks.py:58-60`(teardown은 요청 종료 후 정리라 동시 진행 중 공유를 막지 못함).
-* **반증 확인:** `busy_timeout=30000`·WAL·teardown 정리를 확인했으나 이들은 잠금/사후 정리에만 유효하고 동일 커넥션 인터리빙은 막지 못한다. 테스트가 전부 순차 실행이라 녹색 스위트는 반증이 아니다. GUI 모드(PyQt, gevent 미적용·실스레드)에서는 `threading.local`이 정상 동작하므로 해당 모드는 영향 제외.
-* **호출/영향 범위:** CodeGraph 기준 `get_db` 호출자 80+ (`rooms`·`messages`·`users`·`files`·`polls`·토큰 purge·maintenance). 쓰기 트랜잭션 전역에 영향.
-* **권장 수정 방향:** 쓰기 경로 직렬화(단일 writer 락) 또는 그린렛-로컬 커넥션(gevent.local/요청별 커넥션)으로 교체. `BEGIN IMMEDIATE` 실패 swallow를 제거하고 실패 시 명시 롤백+에러 반환.
-* **필요한 회귀 테스트 (구현 시 정정):** 병렬 초대 요청은 각각 직렬 rotate되므로 멤버별 버전이 다를 수 있다. 정확한 계약은 ① 단일 요청 다수 초대 → 전원 동일 버전(`test_single_invite_request_assigns_same_joined_key_version`), ② 병렬 요청 → 실패율 0 + 각 버전이 유효 범위 내(`test_concurrent_invites_via_greenlets_keep_key_versions_consistent`), ③ BEGIN 실패 → `error` 코드(`test_invite_returns_error_when_begin_fails`)이다.
+- `pytest tests/test_project_audit_remediation.py tests/test_upload_tokens.py tests/test_user_deletion.py tests/test_restore_local.py -q` → **25 passed**
+- `pytest tests -p no:cacheprovider --ignore=tests/test_browser_e2e.py -q` → **158 passed** (111.5초)
+- `npm run check:js` (eslint + tsc) → **pass** (exit 0)
+- `pyright app gui` → **0 errors, 0 warnings, 0 informations**
+- 재현 스크립트 2건(`$env:TEMP/audit-20261227/`, 제품 코드 아님): `verify_restore`가 `room_keys` 없는 DB를 `[OK]`·exit 0으로 통과함을 확인, 단일선택 투표 150회 병렬 투표 시도에서 중복 투표 0건(재현 실패 → Likely 유지)
 
-### [ISSUE-002] 회원 탈퇴 시 공유 첨부의 바이트는 지워지는데 메시지 참조는 남아 깨진 첨부가 됨
+확인하지 못한 환경·외부 서비스: Redis 다중 워커 실제 구성, ClamAV 실연동 스캔, 실제 IdP 연동, PySide6 GUI 실기동(헤드리스), PyInstaller 빌드 산출물 실행, gevent 동시 부하 재현, Windows 부팅 자동실행·방화벽 경로, `test_browser_e2e.py`(실서버+브라우저 필요, 전체 실행에서 제외).
 
-* **위치:** `app/models/users.py` — `delete_user()` (451~465행)
-* **우선순위:** Medium
-* **신뢰도:** Confirmed
-* **문제:** 탈퇴 처리에서 `DELETE FROM room_files WHERE uploaded_by` + 디스크 파일 삭제를 수행하지만, `messages` 행의 `file_path`·`file_name`은 그대로 두고 content만 익명화한다. 공유방에 남는 메시지는 존재하지 않는 파일을 계속 가리킨다.
-* **발생 조건:** 파일을 올린 사용자가 탈퇴하고, 그 파일 메시지가 있는 공유방에 다른 멤버가 남아 있을 때 (항상).
-* **영향:** 잔존 멤버의 공유 첨부 유실 + 깨진 첨부 UI. 다운로드는 `room_files` 조회에서 404로 우아하게 실패하므로 크래시는 없다.
-* **근거:** `users.py:451-465`(room_files 삭제 후 messages는 content만 갱신), `uploads.py:198-212`(room_files 행 없으면 404).
-* **반증 확인:** `delete_message`·`delete_room_file`은 messages까지 함께 정리함을 확인 — 탈퇴 경로만 불일치. 파일 서랍(`get_room_files`)은 room_files 기준이라 일관되나 채팅 메시지 렌더와 불일치한다.
-* **호출/영향 범위:** `auth.py::delete_account` → `delete_user` → 잔존 멤버의 `get_room_messages`·다운로드 경로.
-* **권장 수정 방향:** 탈퇴 시 해당 사용자의 파일 메시지도 `delete_message`와 동일하게 `[삭제된 메시지]` + `file_path/file_name = NULL`로 정리하거나, 정책상 보존이면 바이트 삭제를 중단하고 소유권을 방(또는 null)으로 이전.
-* **필요한 회귀 테스트:** 파일 올린 사용자 탈퇴 후 잔존 멤버 조회 → 메시지 `file_path IS NULL` + 디스크 파일 부재 + 다운로드 404를 assert.
+분석상 한계: 작업 트리에 UI 정비 중인 uncommitted 변경이 다수 포함되어 있어 감사 기준은 커밋이 아닌 작업 트리 현재 상태다. 동시성 2건([ISSUE-005] 투표 경합, [ISSUE-002] 탈퇴 회전 실패)은 코드 경로까지만 확정하고 런타임 재현에 제약이 있어 Likely로 표기했다. `archive/legacy-models/models_monolith.py` 등 레거시·디버그 스크립트는 런타임 미사용으로 취급하고 risk로 과장하지 않았다.
 
-### [ISSUE-003] 복원 스크립트가 WAL/`-shm`을 처리하지 않고 실행 중 서버도 검사하지 않음
+## 4. Findings
 
-* **위치:** `scripts/restore_local.py` — `main()` (58~79행)
-* **우선순위:** Medium
-* **신뢰도:** Confirmed
-* **문제:** `--yes` 복원이 `messenger.db` 파일만 `copy2`로 덮어쓰고 `-wal`/`-shm` 잔존 파일을 제거하지 않는다. 안전 스냅샷도 `messenger.db`만 복사한다. 서버 실행 중 복원 여부를 검사하지 않고(미확인 시 경고 문구만 출력, `--yes`면 무조건 진행), WAL 체크포인트도 수행하지 않는다.
-* **발생 조건:** WAL 파일이 남아 있는 상태(루트에 `messenger.db-wal` 존재 확인됨)에서 복원하거나, 서버를 끄지 않고 `--yes` 복원할 때.
-* **영향:** 오래된 WAL 프레임이 복원된 DB에 적용되거나 무결성 오류 → 복원 후 데이터 불일치·시작 실패. 백업 쪽(`backup_sqlite`)은 SQLite online backup API라 안전하고, 문제는 복원 방향에만 있다.
-* **근거:** `restore_local.py:65-73`(db 파일만 복사, wal/shm 언급 없음), 루트 `messenger.db-wal` 실존, `verify_restore.py`는 사후 검사만 담당.
-* **반증 확인:** `BACKUP_RUNBOOK.md`가 "서버 중지 후 복원"을 안내하나 스크립트가 강제하지 않으므로 운용자 실수 경로가 열려 있다. `shutil.copytree`의 uploads 복원은 원자적이지 않으나 DB 정합성만큼 치명적이지 않아 본 이슈의 부기로 둔다.
-* **호출/영향 범위:** 수동 복원 절차 전체(DB + uploads + 스냅샷). 복원 검증을 통과해도 WAL 잔류는 `integrity_check`에서 잡히지 않을 수 있다.
-* **권장 수정 방향:** 복원 전 실행 중 서버 감지(Control 포트/락 파일) 시 중단, 복원 전후 `PRAGMA wal_checkpoint(TRUNCATE)` + `-wal`/`-shm` 제거, 스냅샷을 백업 디렉토리 밖(형제 디렉토리)으로 분리.
-* **필요한 회귀 테스트:** WAL이 있는 DB에 대한 복원 드라이런 → 복원 후 `-wal`/`-shm` 부재 + `integrity_check == ok` + 복원 전 스냅샷이 백업본과 동일함을 assert.
+### [ISSUE-001] 복원 검증이 `room_keys` 부재를 통과시켜 깨진 백업에 `[OK]`를 준다
 
-### [ISSUE-004] 강퇴/나가기 후 키 로테이션 실패가 경고 로그로만 끝나 구 키가 유지됨
+- 위치: `scripts/verify_restore.py:12-23` (`REQUIRED_TABLES`) / `app/models/base.py:407` (`room_keys` 정의)
+- 심각도 및 우선순위: Medium / 높음 (복구 신뢰 직결이라 수정 순서상 최우선)
+- 신뢰도: Confirmed
+- 문제 및 발생 조건: 검증 스크립트의 필수 테이블 집합에 `room_keys`가 빠져 있다. `docs/BACKUP_RUNBOOK.md`가 요구하는 12종에는 `room_keys`가 포함되지만 스크립트는 11종만 검사한다. 구 스키마·부분 백업으로 `room_keys` 없이 복원해도 검증을 통과한다.
+- 실제 영향: 방 키 해석 실패로 복원 후 기존 암호화 대화 내역을 읽지 못하는데 검증은 정상을 보고한다. 복구 실패를 사후에 발견하게 된다.
+- 코드·테스트 근거: `verify_restore.py`의 `REQUIRED_TABLES`에 `room_keys`·`pinned_messages`·`message_reactions` 없음. 재현 스크립트 실행 결과: 11개 테이블만 있는 DB에 대해 `exit: 0` + `[OK] restore verification passed`.
+- 반증 검토 및 보호 장치: 신규 백업(`backup_sqlite` 온라인 백업 API)은 정상 스키마를 통째로 복사하므로 평소에는 발현하지 않는다. `PRAGMA integrity_check`는 통과한다. 즉 문제는 백업 생성이 아니라 검증의 거짓 음성에 있다.
+- 호출 관계 및 영향 범위: `restore_local.py → verify_restore.py` 수동 복원 절차 전체. `get_room_security_bundle`·`get_room_keyring` 등 방 키 조회 경로가 복원 후 실패한다.
+- 권장 수정 방향: `REQUIRED_TABLES`를 런북 12종과 일치시키고(`room_keys` 포함), `rooms.key_version` 참조 무결성(키 버전별 행 존재)까지 검사한다.
+- 회귀 테스트: `room_keys` 없는 임시 DB에 대한 검증 실행 → exit 1 + 누락 테이블 명시를 assert.
 
-* **위치:** `app/http/rooms.py` — `_rotate_and_emit_room_security()` (57~64행), `leave_room_route`·`kick_member`
-* **우선순위:** Medium
-* **신뢰도:** Likely
-* **문제:** 멤버십 삭제 commit 이후 별도 트랜잭션으로 rotate하는데, 실패 시 `logger.warning`만 남기고 HTTP는 이미 성공 반환됐다. 재시도·관리자 알림·실패 표기가 없다.
-* **발생 조건:** rotate 중 DB 오류 등 드문 실패. 또는 emit 단계 실패(소켓 미수신 — 클라이언트는 재입장 전까지 구 키).
-* **영향:** 나간 멤버가 아는 구 키로 방이 계속 운영됨. 나간 멤버의 API/소켓 접근 자체는 차단되므로(멤버십 동기화·`room_access_revoked`), 새 암호문을 입수할 경로는 없어 실질 노출은 제한적이나, 보안 계약("잔존 멤버 대상 rotate") 위반 상태가 조용히 지속된다.
-* **근거:** `rooms.py:57-64`(실패 시 조기 return), leave/kick은 삭제-회전 2트랜잭션 분리.
-* **반증 확인:** 접근 차단은 별도 경로로 동작함을 확인해 탈퇴자 열람 가능성은 반증됨. 남은 것은 키 위생 실패의 불가시성이다.
-* **호출/영향 범위:** leave·kick·(탈퇴 후 accounts 경로의 best-effort rotate 포함, `users.py:472-478` — 반환값 미검사).
-* **권장 수정 방향:** rotate 실패 시 500이 아닌 "성공 + 보안 경고" 상태로 반환하거나 admin audit 로그에 기록하고, maintenance에서 `key_version` 정합성 재검사 후 경고.
-* **필요한 회귀 테스트:** rotate를 강제 실패시킨 강퇴 → 응답에 경고 표기(또는 audit 로그 기록) + 이후 rotate 성공 시 복구를 assert.
+### [ISSUE-002] 탈퇴 경로의 키 회전이 best-effort로 남아 실패가 불가시하다
 
-### [ISSUE-005] AV 스캔 예외 경로의 quarantine 임시 파일이 영구 잔류함
+- 위치: `app/models/users.py:500-506` (`delete_user` 내 회전) / `app/http/auth.py:155-162` (무조건 `emit_room_security_updated`)
+- 심각도 및 우선순위: Medium / 중간
+- 신뢰도: Likely
+- 문제 및 발생 조건: leave/kick 경로는 이전 감사의 수정으로 실패 시 경고 응답+감사 로그를 남기지만, 탈퇴 경로는 `rotate_room_key` 반환값을 검사하지 않고 HTTP 층에서 무조건 보안 갱신을 emit한다. 회전 실패 시 구 키로 방이 계속 운영되는데 누구도 알지 못한다.
+- 실제 영향: 탈퇴자의 접근 자체는 차단되므로(멤버십 삭제+세션 무효화) 실질 노출은 제한적이다. 남은 것은 키 위생 실패의 불가시성으로, 이전 ISSUE-004와 같은 등급의 잔여분이다.
+- 코드·테스트 근거: `users.py:506`의 반환값 미검사 호출, `auth.py:160-161`의 무조건 emit. leave/kick의 `_rotate_and_emit_room_security`+`key_rotation_failed` 감사 로그(`rooms.py:59-73, 224-234, 263-281`)와 대비된다.
+- 반증 검토 및 보호 장치: 탈퇴자 재접근은 `sync_user_room_membership`·`emit_room_access_revoked`·세션 토큰 무효화로 차단됨을 확인했다. 따라서 정보 유출이 아니라 위생 실패의 침묵이 문제다.
+- 호출 관계 및 영향 범위: `DELETE /api/me → delete_user → 잔존 멤버의 keyring`. 탈퇴자가 속했던 모든 방에 영향.
+- 권장 수정 방향: leave/kick과 동일하게 회전 실패를 `key_rotation_failed` 감사 로그에 기록하고 응답에 보안 경고를 포함한다. 이미 있는 헬퍼를 재사용하면 변경이 작다.
+- 회귀 테스트: 회전 강제 실패 주입 후 탈퇴 → 감사 로그 기록 + 경고 포함 응답을 assert.
 
-* **위치:** `app/upload_scan.py` — `_process_job()` (166~171행) / `app/upload_tokens.py` — `purge_expired_upload_tokens()` (41~54행)
-* **우선순위:** Low
-* **신뢰도:** Confirmed
-* **문제:** 스캔 결과 `not clean`이면 temp를 삭제하지만, 그 바깥 예외(`shutil.move` 실패 등) 경로에서는 temp 파일을 삭제하지 않고 job만 `error`로 둔다. purge는 최상위 파일만 `scandir`하므로 `quarantine/` 하위 temp는 영원히 정리되지 않는다.
-* **발생 조건:** AV 활성화 + 스캔 워커 예외 발생 시.
-* **영향:** 디스크 서서히 증가. 보안·정합성 영향 없음.
-* **근거:** `upload_scan.py:150-171`(두 경로의 삭제 여부 차이), `upload_tokens.py:41`(비재귀 스캔), `uploads.py:86-89`(temp가 quarantine 하위).
-* **반증 확인:** 프로필 이미지 교체(`profile.py:106-110`)는 구 파일 삭제를 확인 — 본 건은 스캔 예외 경로에만 해당.
-* **호출/영향 범위:** AV 활성화 배포의 `uploads/quarantine/` 디스크 사용량.
-* **권장 수정 방향:** 예외 경로에서도 temp 삭제 시도 + purge가 `quarantine/` 하위를 포함하도록 확장(단 `profiles/`는 제외 유지).
-* **필요한 회귀 테스트:** `_process_job`에 강제 예외 주입 → temp 파일 부재 assert. quarantine에 오래된 temp 배치 후 purge → 삭제됨 assert.
+### [ISSUE-003] 보존 정책 사용 시 파일이 메시지보다 먼저 지워져 깨진 첨부가 생긴다
 
-### [ISSUE-006] 일반 검색 fallback의 LIKE 와일드카드 미이스케이프 과다 매칭
+- 위치: `app/models/base.py:681-721` (`cleanup_retention_data`) / `app/models/messages.py:66-67` (KST 생성 시각)
+- 심각도 및 우선순위: Low / 중간
+- 신뢰도: Likely
+- 문제 및 발생 조건: `RETENTION_DAYS > 0`일 때만 동작한다. 파일 만료 기준인 `room_files.uploaded_at`은 SQLite `DEFAULT CURRENT_TIMESTAMP`(UTC)로 저장되고, 메시지 `created_at`은 앱이 KST 문자열로 기록한다. 절단 시각은 서버 로컬 `datetime.now()`다. 서버가 KST에서 돌면 파일은 메시지보다 약 9시간 먼저 만료 판정을 받는다.
+- 실제 영향: 같은 시각에 올라온 파일의 바이트·행이 먼저 삭제되고 메시지의 `file_path` 참조가 남아 깨진 첨부가 된다(이전 ISSUE-002와 같은 증상). 메시지가 만료 연령에 도달하면 함께 지워져 스스로 치유된다.
+- 코드·테스트 근거: `base.py:692`(UTC 컬럼과 비교), `messages.py:66-67`(KST 기록), `config.py:142`(기본값 0). 기본값이 0이라 통상 운영에서는 dormant다.
+- 반증 검토 및 보호 장치: 다운로드는 `room_files` 조회에서 404로 우아하게 실패하고(`uploads.py:236-244`), `purge_expired_upload_tokens`도 참조 행 기준으로 동작해 2차 손상은 없다.
+- 호출 관계 및 영향 범위: 유지보수 워커 → `cleanup_retention_data` → 잔존 멤버의 파일 메시지 렌더.
+- 권장 수정 방향: 만료 비교를 한쪽 기준으로 통일한다(예: `uploaded_at` 대신 메시지 `created_at` 조인 기준, 또는 UTC now() 사용). 파일 삭제 시 해당 메시지의 `file_path`도 함께 NULL 처리하면 이중으로 안전하다.
+- 회귀 테스트: 타임존 경계 부근의 파일+메시지 픽스처 → 보존 정리 후 메시지 `file_path IS NULL` 또는 파일·메시지 동시 삭제를 assert.
 
-* **위치:** `app/models/messages.py` — `search_messages()` (436~466행)
-* **우선순위:** Low
-* **신뢰도:** Confirmed
-* **문제:** FTS 미사용 fallback이 `f'%{query}%'`를 그대로 바인딩해 `%`·`_` 입력이 와일드카드로 동작한다. 같은 파일의 `advanced_search`는 `_like_escape`로 이스케이프하므로 두 경로가 불일치한다.
-* **발생 조건:** FTS 테이블 부재 + `%`/`_` 포함 검색어.
-* **영향:** 검색 결과 과다 노출(단 멤버십·가시성 필터 안이므로 권한 밖 노출은 없음). SQL 인젝션은 아님(파라미터 바인딩).
-* **근거:** `messages.py:447`·`465` vs `495-496`의 이스케이프 유무 차이.
-* **반증 확인:** 권한 경계는 유지됨을 확인 — 정확도 문제로 한정.
-* **호출/영향 범위:** `/api/search` 경유 일반 검색(advanced_search는 정상).
-* **권장 수정 방향:** fallback에도 `_like_escape` 적용 + `ESCAPE '\'` 절 추가.
-* **필요한 회귀 테스트:** `%`·`_`·`\` 포함 검색어 → 리터럴 일치만 반환 assert.
+### [ISSUE-004] 읽음 개수가 초기 조회와 추가 조회에서 다르게 계산된다
+
+- 위치: `app/http/messages.py:54-82` (두 분기) / 호출: `static/js/features/messages/runtime.js:189`, `static/js/services/socket/runtime.js:84`
+- 심각도 및 우선순위: Low / 낮음
+- 신뢰도: Likely
+- 문제 및 발생 조건: `include_meta=1`(초기 진입)은 발신자 제외+`joined_key_version` 필터로 계산하고, `include_meta=0`(이전 내역 페이징·소켓 새로고침)은 전체 `last_read`를 `bisect`로 계산한다. 후자는 방을 볼 권한이 없는(늦게 가입한) 멤버의 `last_read=0`까지 미읽음에 더한다. 프론트가 두 경로를 모두 쓰므로 같은 메시지의 미읽음 수가 화면·시점에 따라 달라진다.
+- 실제 영향: 읽음 배지 숫자 불일치. 권한 밖 노출은 없고 메시지 내용·가시성에는 영향이 없다.
+- 코드·테스트 근거: `messages.py:58-65`의 멤버 필터 루프 vs `67-82`의 무필터 `bisect`. 두 프론트 호출처에서 `include_meta=0`을 명시 사용함을 확인했다.
+- 반증 검토 및 보호 장치: 발신자 제외는 양쪽 다 처리한다. 차이는 가입 후 열람 불가 멤버의 취급에만 있다.
+- 호출 관계 및 영향 범위: `GET /api/rooms/<id>/messages` → 채팅방 미읽음 표시.
+- 권장 수정 방향: `include_meta=0` 분기에도 `joined_key_version` 필터를 적용하거나, 미읽음 계산을 한 헬퍼로 합친다.
+- 회귀 테스트: 늦게 가입한 멤버가 있는 방에서 동일 메시지의 두 분기 응답 → `unread_count` 일치를 assert.
+
+### [ISSUE-005] 단일선택 투표에서 동시 투표가 중복 득표가 될 수 있다
+
+- 위치: `app/models/polls.py:121-168` (`vote_poll`)
+- 심각도 및 우선순위: Low / 낮음
+- 신뢰도: Likely
+- 문제 및 발생 조건: 단일선택 투표는 `DELETE FROM poll_votes(사용자)` 후 `INSERT`로 교체한다. 두 요청이 같은 사용자로 서로 다른 옵션에 거의 동시에 들어오면 삭제-삽입 사이로 인터리빙되어 2행이 남는다. 복합 UNIQUE가 `(poll_id, option_id, user_id)`라 서로 다른 옵션은 막지 못한다.
+- 실제 영향: 단일선택 투표의 1인 2표. 재투표하면 `DELETE` 후 1행으로 정리되므로 자가 치유된다.
+- 코드·테스트 근거: `polls.py:152-164`의 비원자 교체. 재현 시도(임시 스크립트, 스레드 2개·150회 반복)에서는 중복 0건이라 Confirmed이 아닌 Likely로 둔다. 기존 `tests/test_message_interleaving.py`는 초대·전송·강퇴 경합만 다루고 투표 경합은 없다.
+- 반증 검토 및 보호 장치: 복수선택 경합은 UNIQUE 위반으로 막히고, gevent 단일 스레드에서는 C 호출 사이에 양보점이 없어 실제 발현 확률이 낮다.
+- 호출 관계 및 영향 범위: 투표 API·소켓 `poll_updated` 집계(`total_voters`·옵션별 득표).
+- 권장 수정 방향: 교체 구간을 트랜잭션으로 묶거나(`BEGIN IMMEDIATE`+단일 commit), 단일선택에 `(poll_id, user_id)` UNIQUE를 추가해 DB가 보장하게 한다.
+- 회귀 테스트: 배리어로 동기화한 병렬 투표 N회 → 매회 1행 + 총합 일치를 assert.
+
+### [ISSUE-006] 프로필 이미지 교체가 DB 실패 시 기존 아바타를 깨뜨린다
+
+- 위치: `app/http/profile.py:105-123` / `app/models/users.py:154-189` (`update_user_profile`)
+- 심각도 및 우선순위: Low / 낮음
+- 신뢰도: Likely
+- 문제 및 발생 조건: 교체 순서가 구 파일 삭제 → 신 파일 저장 → DB 업데이트다. DB 업데이트가 예외로 실패하면(`update_user_profile`은 예외 시 False) 구 파일은 이미 없고 DB는 구 경로를 가리켜 아바타가 깨진다.
+- 실제 영향: 아바타 404. 재업로드로 복구 가능하다. `DELETE /api/profile/image`도 같은 순서(파일 삭제 후 DB 갱신)라 동일 조건에서 DB와 디스크가 어긋난다.
+- 코드·테스트 근거: `profile.py:106-112`(선삭제), `:118-123`(후갱신 실패 시 500), `users.py:187-189`(예외→False). DB 실패 자체는 드물어 실행 재현은 하지 않았다.
+- 반증 검토 및 보호 장치: 신 파일 저장은 DB 갱신 전에 끝나므로 신 파일이 고아가 될 뿐 유출은 없다.
+- 호출 관계 및 영향 범위: 프로필 이미지 조회·채팅방 발신자 이미지.
+- 권장 수정 방향: DB 갱신 성공 후 구 파일 삭제로 순서를 바꾼다. 실패 시 신 파일을 정리한다.
+- 회귀 테스트: `update_user_profile` 강제 실패 주입 후 교체 → 구 파일 존재 + DB 경로 불변을 assert.
 
 ## 5. Potential Functional Gaps
 
-- **Confirmed Gap — OIDC 전용 계정은 탈퇴·비밀번호 변경이 불가:** `delete_account`(`auth.py:118-153`)와 `change_password`가 현재 비밀번호 검증을 요구하고, `get_or_create_oidc_user`(`users.py:294-359`)는 무작위 비밀번호 해시를 부여한다. OIDC 사용자는 비밀번호를 알 수 없어 두 API를 사용할 수 없고, 대체 경로(연동 해제·관리자 탈퇴)도 없다.
-- **Confirmed Gap — 동시성 회귀 테스트 부재:** leave/kick/invite 가시성·원자성 단위 테스트는 있으나 병렬 초대·병렬 메시지 전송 시나리오는 `tests/` 어디에도 없다(디렉토리 목록 및 CodeGraph 호출자 기준). ISSUE-001의 재현 커버리지가 없는 상태다.
-- **Confirmed Gap — 스캔 실패 job 재시도 API 부재:** `GET /api/upload/jobs/<id>`는 `infected`·`error` 조회만 제공하고 재시도/취소 엔드포인트가 없다. AV 오탐·clamd 일시 장애 시 사용자는 같은 파일을 처음부터 다시 업로드해야 한다.
-- **Likely Gap — rate limit의 침묵 메모리 폴백:** `RATELIMIT_STORAGE_URI`가 redis 스킴인데 `redis` import 실패 시 `runtime.py:153-157`에서 경고 없이 `memory://`로 전환된다. StateStore 쪽은 경고/`REQUIRE_REDIS_STATE` fail-fast가 있으나 limiter 쪽은 없어, 다중 워커에서 로그인·업로드 제한이 워커별로 따로 적용될 수 있다.
-- **추정 — 암호화 메시지 서버 검색 제외:** `search_messages`·`advanced_search`가 `m.encrypted = 0`만 검색하고 암호문은 제외한다(코드 내 note 명시). 서버가 키를 보유한 구조상 기술적으로 가능하나 현재 설계상 의도이므로 버그가 아니라 UX 제약으로 기록한다. 초대 전 히스토리가 검색에서 빠지는 것은 동일 visibility 규칙의 당연한 결과다.
-- **추정 — 메시지 동시 편집 last-write-wins:** `edit_message`에 버전·충돌 감지가 없어 두 단말 동시 편집 시 조용히 덮어쓴다. 빈도·피해가 낮아 구조 개선 단계로 둔다.
+확인된 공백(코드·테스트로 확인):
+
+- 병렬 투표 경합 회귀 테스트가 없다. `tests/test_message_interleaving.py`는 초대·전송·강퇴 경합만 다루고 [ISSUE-005]의 케이스는 없다.
+- `verify_restore.py`는 런북 12종 중 11종만 검사한다. [ISSUE-001]의 직접 원인이다.
+- 다중 워커 실시간 상태: `STATE_STORE_REDIS_URL` 없이 워커 2개 이상이면 접속 상태·토큰·rate limit이 워커별로 갈라진다. 경고 로그(`runtime.py:187-198`)는 있으나 강제하지 않는다. `REQUIRE_REDIS_STATE=1`은 StateStore에만 fail-fast를 건다.
+
+가능성 높은 공백(코드 근거 강함, 실행 미확인):
+
+- OIDC 전용 계정은 비밀번호 변경이 여전히 불가하다. `change_password`는 현재 비밀번호를 요구하고 SSO 면제 분기가 없어(`users.py:220-257`), 탈퇴와 달리 대체 경로가 없다. 다만 OIDC 계정의 로컬 비밀번호는 사실상 미사용이라 실효 가치는 낮다.
+- 라이브 백업과 쓰기 경합: `backup_local.py`는 실행 중 서버 검사를 하지 않고 `uploads/`를 `copytree`로 복사한다. DB 백업은 온라인 백업 API라 정합적이지만, 복사 도중 커밋된 첨부의 바이트가 백업에 빠지면 복원 후 해당 파일이 영구 404가 된다. 양방향(바이트만 있고 행 없음)은 purge·404로 우아하게 처리된다.
+
+검증 필요 가설(확인된 버그와 분리):
+
+- 암호화 메시지 서버 검색 제외는 의도된 제약으로 보인다. 서버가 키를 보유한 구조상 기술적으로 가능하나 현재 설계상 UX 제약으로 기록한다. 초대 전 내역이 검색에서 빠지는 것은 가시성 규칙의 당연한 결과다.
+- 메시지 동시 편집은 버전·충돌 감지 없이 last-write-wins다. 빈도·피해가 낮아 구조 개선 단계로 둔다.
+- 암호화 메시지를 수정하면 `key_version`이 현재 방 버전으로 올라가(`messages.py:353-356`) 원본을 볼 수 없던 신규 멤버에게 수정본이 보이게 된다. 작성자 본인의 재게시로 볼 수도 있어 의도 확정 전에는 결함으로 단정하지 않는다.
 
 ## 6. Documentation Mismatches
 
-- **`server.py:83` CLI 배너의 "E2E (종단간 암호화)" 표기 잔존 (Confirmed):** README의 E2E 표현은 remediation에서 정정됐고 `claude.md`·`gemini.md`도 "not server-blind E2E"로 명시했으나, `python server.py --cli` 시작 배너는 여전히 `암호화: E2E (종단간 암호화)`를 출력한다. 실제 모델(서버 관리형 방 키 + 평문 keyring 전달)과 배치된다. Low.
-- **`AGENTS.md` 부재 (Confirmed → 해소):** 2026-10-04 조치로 `AGENTS.md`를 신설하고 `claude.md`·`gemini.md`의 문서 목록에도 반영했다. Low.
-- **구 `PROJECT_AUDIT.md`(2026-06-25)의 "115개 중 3개 실패" 서술이 현재와 불일치:** 당시 결과(`test_encoding_hygiene`·OIDC 2건 실패)는 remediation으로 해소되어 본 감사에서 **115 passed**를 확인했다. 본 문서로 대체되면서 해소된다. 정보성.
-- **없음이 확인된 항목:** `messenger.spec`의 hiddenimports·포장 데이터(`app.*` + `docs/BACKUP_RUNBOOK.md`)는 현행 런타임과 일치한다. BACKUP_RUNBOOK의 테이블 목록·스모크 체크 항목은 현재 스키마·계약과 일치한다.
+- `scripts/verify_restore.py`의 필수 테이블 11종과 `docs/BACKUP_RUNBOOK.md`의 12종(`room_keys` 포함) 불일치 (Confirmed). [ISSUE-001]의 직접 원인이며 런북 쪽이 맞다. 심각도는 ISSUE-001을 따른다.
+- `README.md` "복원 무결성 검증" 항목의 "필수 테이블 11종" 표기와 그 아래 12개 목록의 개수 불일치 (Confirmed, 정보성).
+- 버전 표기 분산: `config.py`·`server.py` 배너 `v4.36` vs `package.json`·`messenger.spec` 산출물명 `4.36.4` (Confirmed, 정보성). 동작 영향 없음.
+- 없음이 확인된 항목: `messenger.spec`의 hiddenimports·포장 데이터는 현행 런타임 분할(`app.*` + `docs/BACKUP_RUNBOOK.md`)과 일치한다. 서버 배너의 E2E 표기는 정정되어 있다. 백업 런북의 절차·스모크 체크는 현행 코드와 일치한다.
 
 ## 7. Recommended Fix Plan
 
-### Phase 1 — Immediate
+### 즉시 (다음 복원·릴리스 전)
 
-1. ISSUE-001: 쓰기 직렬화(단일 writer 락) 또는 그린렛-로컬 커넥션 도입 + `BEGIN` 실패 swallow 제거. 병행해서 동시 초대 회귀 테스트 추가.
-2. ISSUE-002: 탈퇴 시 파일 메시지 정리 정책 확정(메시지 정리 또는 바이트 보존+소유권 이전) 후 동일 변경셋에 회귀 테스트.
-3. ISSUE-003: `restore_local.py`에 실행 중 서버 감지·WAL 체크포인트/`-wal`·`-shm` 제거·스냅샷 분리. 다음 릴리스 전 복원 드라이런 필수.
+1. [ISSUE-001] `verify_restore.py` 필수 테이블을 런북과 일치(`room_keys` 포함). 의존 없음, 난이도 낮음. 기존 `tests/test_restore_local.py`에 케이스 1개 추가.
+2. [ISSUE-002] 탈퇴 경로에 leave/kick과 동일한 회전 실패 가시화(감사 로그+경고). 의존 없음, 난이도 낮음.
 
-### Phase 2 — Stability
+### 안정성 개선
 
-1. ISSUE-004: rotate 실패 가시화(audit 로그 + 응답 경고) 및 maintenance 정합성 검사.
-2. ISSUE-005: 스캔 예외 경로 temp 정리 + purge의 `quarantine/` 포함.
-3. ISSUE-006: 검색 fallback 이스케이프 통일.
-4. OIDC 계정 탈퇴/비밀번호 경로(연동 계정용 확인 절차 또는 관리자 탈퇴) 신설.
-5. limiter redis 폴백에 StateStore와 동일한 경고 로그 추가.
+3. [ISSUE-003] 보존 정책 시각 기준 통일 + 파일 삭제 시 메시지 참조 정리. `RETENTION_DAYS>0` 배포와 함께, 난이도 중간.
+4. [ISSUE-006] 프로필 이미지 교체 순서 변경(DB 성공 후 구 파일 삭제). 의존 없음, 난이도 낮음.
+5. [ISSUE-004] 미읽음 계산 헬퍼 통합. 의존 없음, 난이도 낮음.
+6. [ISSUE-005] 단일선택 투표 교체 원자화(트랜잭션 또는 UNIQUE 추가). 의존 없음, 난이도 중간.
+7. OIDC 계정 비밀번호 변경 경로 정책 결정(지원 vs 명시적 미지원 안내). 난이도 낮음.
 
-### Phase 3 — Structural
+### 구조 개선
 
-1. `app/legacy/models_monolith.py` 아카이브(현행 `app/models/*` 단일화, import 경로 정리) — 유지보수 혼선 제거.
-2. `server.py` 배너 문구와 `AGENTS.md`(또는 소문자 문서로의 리다이렉트) 정리.
-3. 스캔 job 재시도/취소 API + 프론트 복구 UX.
-4. Playwright 등 경량 E2E smoke(방 전환·키 로테이션·핀-파일 삭제 동기화) — JS 핵심 계약이 eslint/tsc에만 의존 중.
+8. `archive/legacy-models/` 정리(현행 `app/models/*` 단일화 유지, 문서에 dead-code 선언). 난이도 낮음.
+9. 백업 절차에 실행 중 서버 안내(복원과 동일 수준의 사전 경고) + uploads 복사 원자성 메모. 난이도 낮음.
+10. Playwright 등 경량 E2E smoke(방 전환·키 로테이션·핀-파일 삭제 동기화). JS 핵심 계약이 eslint/tsc에만 의존 중. 난이도 중간.
 
 ## 8. Test Recommendations
 
-- **Unit:** `rotate_room_key(conn=...)` 공유-트랜잭션 단위 테스트(외부 conn 주입 시 commit/rollback을 호출자가 전담함을 assert). `can_user_see_message` 파라미터화(초대 전/후, 삭제 첨부, 탈퇴자). `_like_escape` 포함 검색 동등성(FTS vs fallback).
-- **Integration:** 동시 초대 N건 → 단일 `key_version` 증가 + `joined_key_version` 일치. 탈퇴→잔존 멤버 메시지·다운로드 정합성. WAL 존재 상태에서 복원 스크립트 실행(임시 디렉토리). rotate 강제 실패 주입 강퇴 → 경고/audit 기록. quarantine temp 예외 주입 → 잔류 없음.
-- **End-to-End:** 초대→신규 멤버의 초대 전 히스토리 비가시→신규 메시지 가시 전구간. 파일 업로드→토큰 재사용 거부→메시지 실패 시 orphan 정리. 핀-파일 삭제 시 `message_deleted` + `pin_updated` 동시 수신.
-- **Concurrency:** gevent 그린렛 8~16 병렬 초대·전송 100회 → 실패율 0 + 버전 단조성. maintenance purge와 업로드 경합.
-- **Regression:** 기존 `test_project_audit_remediation.py`·`test_upload_tokens.py`·`test_implementation_gap_remediation.py` 유지. `test_user_deletion.py`에 첨부 케이스 추가.
-- **Platform-specific:** Windows(GUI, gevent 미적용) vs Linux(CLI, gevent) 동일 시나리오 비교 — ISSUE-001이 gevent 경로에만 있는지 확인. 한글 파일명·보안솔트 경로(`runtime_paths`)의 OS별 동작.
+- 단위: `vote_poll` 단일선택 교체 원자성, `update_user_profile` 실패 시 파일 보존, `_like_escape` FTS·fallback 동등성, `can_user_see_message` 파라미터화(초대 전후·삭제 첨부).
+- 통합: `room_keys` 없는 DB에 대한 복원 검증 실패, 회전 강제 실패 주입 탈퇴 → 감사 로그, 보존 정책 드라이런(타임존 경계 픽스처), 프로필 교체 실패 주입.
+- E2E: 초대→신규 멤버 초대 전 비가시→신규 메시지 가시 전구간, 업로드→토큰 재사용 거부→메시지 실패 시 orphan 정리, 핀-파일 삭제 시 `message_deleted`+`pin_updated` 동시 수신.
+- 동시성: 병렬 단일선택 투표(배리어 동기화), gevent 그린렛 병렬 초대·전송(기존 커버리지 유지), maintenance purge와 업로드 경합.
+- 플랫폼별: Windows(GUI, gevent 미적용) vs Linux(CLI, gevent) 동일 시나리오 비교, 한글 파일명·보안 솔트 경로의 OS별 동작.
+- `test_browser_e2e.py`는 실서버+브라우저가 필요해 기본 실행 제외가 타당하다. 제외 사유를 게이트 문서에 명시 유지.
 
 ## 9. Final Assessment
 
 | 영역 | 평가 | 근거 |
-|------|------|------|
-| Functional Correctness | Acceptable | 핵심 계약(가시성·토큰·서버 권위 이벤트) 구현+회귀 테스트. 탈퇴 첨부·OIDC 탈퇴 등 조건부 결함 잔존 |
-| Runtime Stability | Needs Work | gevent+threading.local 공유(ISSUE-001)가 동시 부하에서 트랜잭션을 위협. 순차 사용은 안정 |
-| Data Integrity | Needs Work | 복원 WAL(ISSUE-003)·탈퇴 첨부(ISSUE-002)가 조건부 무결성 위험. 백업 방향은 안전 |
-| Error Resilience | Acceptable | 소켓·HTTP 예외 처리·rate limit·세션 무효화가 전반적으로 갖춰짐. rotate 실패 불가시성(ISSUE-004)이 감점 |
-| Cross-platform Robustness | Acceptable | Windows GUI/CLI 분기·UTF-8 표준출력·경로 헬퍼 존재. GUI 실기동·빌드 산출물은 미검증 |
-| Test Confidence | Good | 115 passed + targeted 15 passed + eslint/tsc + pyright 무오류. 동시성·복원 스크립트 커버리지만 부족 |
+|---|---|---|
+| 기능 정확성 | 양호 | 핵심 계약·토큰·서버 권위 이벤트가 구현+회귀 테스트됨. 읽음 개수·투표 경합 등 조건부 결함만 잔존 |
+| 런타임 안정성 | 양호 | 그린렛 커넥션·초대 원자성이 해소됨. 탈퇴 회전 best-effort만 잔존 |
+| 데이터 무결성 | 보완 필요 | 복원 검증 우회([ISSUE-001])와 보존 정책 시각차([ISSUE-003])가 조건부 위험 |
+| 오류 복구 | 양호 | 복원 WAL·서버 감지·스냅샷이 갖춰짐. 검증 스크립트만 구멍 |
+| 호환성 | 양호 | Windows GUI/CLI 분기·UTF-8·경로 헬퍼 존재. GUI 실기동·빌드 산출물은 미검증 |
+| 테스트 신뢰도 | 양호 | 158 passed + targeted 25 passed + eslint/tsc + pyright 무오류. 투표 경합·복원 테이블 커버리지만 부족 |
 
-**실제로 먼저 수정할 문제 3개:**
+실제로 먼저 수정할 문제 3개:
 
-1. **[ISSUE-001] gevent 커넥션 공유** — 유일한 High. remediation 원자성을 무력화할 수 있는 구조 문제라 최우선.
-2. **[ISSUE-002] 탈퇴 시 첨부 정합성** — 확정적 데이터 유실(공유 첨부)이라 조건 명확·수정 범위 작음.
-3. **[ISSUE-003] 복원 스크립트 WAL 처리** — 복원은 드물지만 실패 시 복구 자체가 깨지는 경로라 릴리스 전 필수.
+1. **[ISSUE-001] 복원 검증 `room_keys` 누락** — 실행으로 확인한 거짓 음성이다. 복구는 실패가 곧 데이터 손실이므로 순서상 최우선이다.
+2. **[ISSUE-002] 탈퇴 경로 회전 불가시** — leave/kick에 이미 있는 패턴을 재사용하면 작게 고칠 수 있다.
+3. **[ISSUE-003] 보존 정책 시각차** — 기본값 off라 급하지 않지만, 정책을 켜는 순간 깨진 첨부가 생기므로 켜기 전 필수다.
 
-## Addendum — 의존성 전면 업그레이드 (2026-10-13)
+## Round-2 Audit & Remediation (2026-12-27)
 
-본 감사(2026-10-04) 이후 의존성 전면 업그레이드를 수행했다. 원샷 스냅샷인 본문은 수정하지 않고 결과만 아래에 기록한다.
+1차 조치 후 같은 방식으로 2차 감사를 수행하고, 남은 범위 중 안전하게 마무리할 수 있는 항목을 처리했다. 제품 코드는 위 표(1차)와 아래 표(2차)의 범위로만 수정했다.
 
-- Python: `requirements.txt` 하한을 실측 최신·테스트 통과 버전으로 상향(Flask 3.1, Flask-SocketIO 5.7, cryptography 50, bcrypt 5.0, redis 8.0 등). `pip install --dry-run` 해결 확인.
-- bcrypt 5.0 breaking change(72바이트 초과 시 `ValueError`, 이전에는 잘라냄) 대응: `app/utils.py`에 72바이트 상한 가드(`validate_password` 400 거부 + `hash_password` 명시적 예외, 로그인은 401로 안전 실패), 회귀 테스트 `tests/test_password_bcrypt_limit.py` 8건 추가.
-- redis 8.1: 실서버 없이 StateStore 메모리 백엔드·접속 실패 폴백 경로를 프로브로 검증.
-- Node: `eslint`·`@eslint/js` 9→10, `globals` 15→17. ESLint 10 신규 추천 규칙이 지적한 1건(`static/js/experimental/modules/ui.js` 죽은 초기화) 수정 후 `npm run check:js` 통과. TypeScript는 5.9.3에 고정 — 6.0.3 시험 시 `module: none` deprecation 에러가 발생해 `jsconfig.json` 의미 변경이 필요했고, 7.0에서는 해당 옵션 폐지 + JS API 미제공이라 린트/타입체크 전용 의존성에겐 위험 대비 이득이 적어 보류.
-- 검증: `pytest -q` **137 passed, 4 failed** — 실패 4건은 업그레이드 전 기준선과 동일 ID(gevent 2건 + 복원 스크립트 2건)라 회귀 없음. 기준선 대비 순증은 신규 bcrypt 테스트 8건.
-- 잔여 리스크: gevent 26.9(최신)와 Python 3.15의 `ThreadPoolExecutor` 충돌 2건은 업그레이드로 해결 불가(Python 3.14 계열 또는 gevent 후속 릴리스 대기). bcrypt 4.x 시절 72바이트 초과 비밀번호 가입자는 잘린 해시로 로그인 불가 → 비밀번호 재설정 필요. Redis 실서버 연동은 미검증.
+### 2차 신규 발견 및 조치
+
+| 항목 | 내용 | 조치 |
+|---|---|---|
+| ISSUE-101 세션 고정 | Flask-Session 0.8 기본 `SESSION_USE_SIGNER=False`라 로그인 전 sid 심기가 가능했다 (Confirmed) | 로그인·OIDC 콜백에서 `rotate_session_id()`로 sid 교체, 구 항목 best-effort 정리 |
+| ISSUE-102 API 오류 HTML 응답 | `errorhandler`가 없어 `/api` 404·413 등이 HTML로 나갔다 (Confirmed) | `app/bootstrap/hooks.py`에 `/api`·`/uploads` JSON 핸들러(400/401/403/404/405/413/429/500) 추가, 비-API 경로는 기존 동작 유지 |
+| ISSUE-103 OIDC 평문 HTTP 무경고 | JWKS·메타데이터·userinfo를 `http://`로 가져와도 경고가 없었다 (Confirmed) | `_fetch_json`에 평문 HTTP 경고 로그 추가 |
+| 데드코드 | `archive/legacy-models/`·`migrate_db.py`가 어디에서도 참조되지 않음을 확인 | `git rm`으로 제거 (테스트·스펙·문서 참조 없음) |
+| 반증·유지 항목 | 세션 서명 없이도 sid 추측은 불가하고 로그인 후 세션 토큰 검사가 있어 피해는 고정에 한정됨. 메시지 수정 시 `key_version` 상승은 작성자 재게시로 보아 설계로 유지. Playwright E2E는 브라우저 의존으로 계속 제외 | 추가 수정 없음 |
+
+### 2차 검증
+
+- `pytest tests --ignore=tests/test_browser_e2e.py -q` → **170 passed**, targeted 3종 → **19 passed**, `npm run check:js` pass, `pyright app gui` 0 errors, `ruff check app/ scripts/ tests/` pass (당일 실행)
+
+### 남은 범위
+
+- `tests/debug_*.py`·`check_db.py` 등 루트·테스트 디버그 스크립트는 동작 확인용으로 남긴다.
+- 다중 워커 Redis 실연동·ClamAV 실연동·실제 IdP·GUI 실기동·PyInstaller 산출물 실행은 계속 미검증으로 남는다.
+- 2026-12-27 UI/UX 2차: 위 본문의 `static/js/experimental/` 언급은 과거 기록이며 해당 디렉토리는 삭제했다. 상세는 `docs/UI_UX_AUDIT_AND_PLAN.md` 6장.

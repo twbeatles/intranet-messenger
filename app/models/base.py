@@ -9,7 +9,7 @@ import sqlite3
 import threading
 import time
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Iterator
 
 # config 임포트 (PyInstaller 호환)
@@ -686,11 +686,33 @@ def cleanup_retention_data(days_to_keep: int):
     conn = get_db()
     cursor = conn.cursor()
     try:
-        cutoff_date = (datetime.now() - timedelta(days=days_to_keep)).strftime('%Y-%m-%d %H:%M:%S')
+        # ISSUE-003: messages.created_at은 앱 KST 문자열, room_files.uploaded_at은
+        # DB UTC 기본값이라 서로 다른 시계를 쓴다. 파일은 메시지의 수명을 따르고,
+        # 메시지가 없는 고아 행만 UTC 기준으로 만료 판정한다.
+        message_cutoff = (datetime.now() - timedelta(days=days_to_keep)).strftime('%Y-%m-%d %H:%M:%S')
+        upload_cutoff = (datetime.now(timezone.utc) - timedelta(days=days_to_keep)).strftime('%Y-%m-%d %H:%M:%S')
 
         # 1) Delete old uploaded files first (physical + DB row).
-        cursor.execute('SELECT id, file_path FROM room_files WHERE uploaded_at < ?', (cutoff_date,))
-        old_files = cursor.fetchall()
+        cursor.execute(
+            '''
+            SELECT rf.id, rf.file_path
+            FROM room_files rf
+            JOIN messages m ON m.id = rf.message_id
+            WHERE m.created_at < ?
+            ''',
+            (message_cutoff,),
+        )
+        old_files = list(cursor.fetchall())
+        cursor.execute(
+            '''
+            SELECT rf.id, rf.file_path
+            FROM room_files rf
+            LEFT JOIN messages m ON m.id = rf.message_id
+            WHERE m.id IS NULL AND rf.uploaded_at < ?
+            ''',
+            (upload_cutoff,),
+        )
+        old_files.extend(cursor.fetchall())
         deleted_files = 0
         for row in old_files:
             full_path = os.path.join(UPLOAD_FOLDER, row['file_path'])
@@ -699,7 +721,7 @@ def cleanup_retention_data(days_to_keep: int):
             deleted_files += 1
 
         # 2) Delete old messages. Remove pins first to avoid FK failures.
-        cursor.execute('SELECT id FROM messages WHERE created_at < ?', (cutoff_date,))
+        cursor.execute('SELECT id FROM messages WHERE created_at < ?', (message_cutoff,))
         old_msg_ids = [r['id'] for r in cursor.fetchall()]
         deleted_messages = 0
         if old_msg_ids:

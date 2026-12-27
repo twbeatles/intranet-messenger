@@ -19,6 +19,7 @@ from app.models import (
     get_room_members,
     log_access,
 )
+from app.services.session_tokens import rotate_session_id
 from app.services.socket_broadcasts import (
     emit_room_access_revoked,
     emit_room_list_updated,
@@ -74,6 +75,7 @@ def login():
 
     session.clear()
     session.permanent = True
+    rotate_session_id()
     session["user_id"] = user["id"]
     session["username"] = user["username"]
     session["nickname"] = user.get("nickname", user["username"])
@@ -115,6 +117,13 @@ def update_password():
 
     success, error, new_session_token = change_password(session["user_id"], current_password, new_password)
     if not success:
+        try:
+            from app.models.users import get_user_sso_providers
+
+            if get_user_sso_providers(session["user_id"]):
+                error = (error or "") + " SSO 연동 계정은 IdP에서 비밀번호를 관리합니다."
+        except Exception:
+            pass
         return jsonify({"error": error}), 400
 
     if new_session_token:

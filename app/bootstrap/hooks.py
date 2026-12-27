@@ -50,7 +50,30 @@ def _normalize_json_response_messages(payload, status_code: int):
     return normalized, changed
 
 
+def _is_api_path(path: str) -> bool:
+    return (path or "").startswith("/api") or (path or "").startswith("/uploads")
+
+
 def register_hooks(app):
+    from flask import jsonify
+
+    def _make_api_json_error(status_code: int):
+        def _handler(exc):
+            if _is_api_path(request.path or ""):
+                return jsonify({"error": _fallback_message_for_status(status_code)}), status_code
+            return exc
+
+        return _handler
+
+    for status_code in (400, 401, 403, 404, 405, 413, 429):
+        app.register_error_handler(status_code, _make_api_json_error(status_code))
+
+    @app.errorhandler(500)
+    def _api_json_server_error(exc):
+        if _is_api_path(request.path or ""):
+            return jsonify({"error": _fallback_message_for_status(500)}), 500
+        raise exc
+
     @app.before_request
     def enforce_session_token():
         return enforce_http_session_token()

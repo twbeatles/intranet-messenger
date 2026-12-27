@@ -51,6 +51,9 @@ def get_poll(poll_id: int):
             WHERE closed = 0 AND ends_at IS NOT NULL AND ends_at < datetime('now')
             '''
         )
+        # 자동 마감 UPDATE를 확정한다. 미커밋 상태로 두면 같은 커넥션의
+        # 후속 쓰기(vote_poll의 BEGIN IMMEDIATE 등)가 실패한다.
+        conn.commit()
         cursor.execute('SELECT * FROM polls WHERE id = ?', (poll_id,))
         poll = cursor.fetchone()
         if not poll:
@@ -90,6 +93,8 @@ def get_room_polls(room_id: int):
             ''',
             (room_id,),
         )
+        # get_poll과 같은 이유(후속 쓰기 트랜잭션 보호)로 확정한다.
+        conn.commit()
         cursor.execute('''
             SELECT p.*, u.nickname as creator_name
             FROM polls p
@@ -123,10 +128,18 @@ def vote_poll(poll_id: int, option_id: int, user_id: int):
     conn = get_db()
     cursor = conn.cursor()
     try:
+        # ISSUE-005: 단일선택 교체(DELETE+INSERT)가 인터리빙되면 1인 2표가 된다.
+        # 쓰기 트랜잭션 하나로 묶어 동시 투표를 직렬화한다.
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+        except Exception as begin_exc:
+            logger.warning(f"Vote begin transaction failed: {begin_exc}")
+            return False, "투표 중 오류가 발생했습니다."
         # 투표 마감 여부 확인
         cursor.execute('SELECT closed, multiple_choice, ends_at FROM polls WHERE id = ?', (poll_id,))
         poll = cursor.fetchone()
         if not poll:
+            conn.rollback()
             return False, "투표를 찾을 수 없습니다."
         cursor.execute(
             '''
@@ -139,6 +152,7 @@ def vote_poll(poll_id: int, option_id: int, user_id: int):
             conn.commit()
             return False, "마감된 투표입니다."
         if poll['closed']:
+            conn.rollback()
             return False, "마감된 투표입니다."
 
         # option_id must belong to the same poll.
@@ -147,6 +161,7 @@ def vote_poll(poll_id: int, option_id: int, user_id: int):
             (option_id, poll_id),
         )
         if not cursor.fetchone():
+            conn.rollback()
             return False, "유효하지 않은 옵션입니다."
         
         # 복수 선택 불가 시 기존 투표 삭제
@@ -157,6 +172,7 @@ def vote_poll(poll_id: int, option_id: int, user_id: int):
             cursor.execute('SELECT 1 FROM poll_votes WHERE poll_id = ? AND option_id = ? AND user_id = ?',
                           (poll_id, option_id, user_id))
             if cursor.fetchone():
+                conn.rollback()
                 return False, "이미 투표한 옵션입니다."
         
         cursor.execute('INSERT INTO poll_votes (poll_id, option_id, user_id) VALUES (?, ?, ?)',
@@ -164,6 +180,10 @@ def vote_poll(poll_id: int, option_id: int, user_id: int):
         conn.commit()
         return True, None
     except Exception as e:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
         logger.error(f"Vote poll error: {e}")
         return False, "투표 중 오류가 발생했습니다."
 

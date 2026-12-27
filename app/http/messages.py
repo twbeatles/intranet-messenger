@@ -6,7 +6,6 @@ Message and search HTTP endpoints.
 from __future__ import annotations
 
 import logging
-from bisect import bisect_left
 
 from flask import Blueprint, jsonify, request, session
 
@@ -19,7 +18,6 @@ from app.models import (
     edit_message,
     get_message_reactions,
     get_message_room_id,
-    get_room_last_reads,
     get_room_members,
     get_room_messages,
     get_room_security_bundle,
@@ -64,22 +62,20 @@ def get_messages(room_id: int):
                             unread += 1
                     message["unread_count"] = unread
             else:
-                user_last_read = {}
-                last_read_ids = []
-                for last_read, uid in get_room_last_reads(room_id):
-                    value = last_read or 0
-                    user_last_read[uid] = value
-                    last_read_ids.append(value)
-
-                last_read_ids.sort()
+                # ISSUE-004: include_meta=1 분기와 동일한 규칙을 쓴다.
+                # 열람 권한 없는(늦게 가입한) 멤버는 미읽음 집계에서 제외한다.
+                visible_members = get_room_members(room_id)
                 for message in messages:
-                    sender_id = message["sender_id"]
-                    message_id = message["id"]
-                    unread = bisect_left(last_read_ids, message_id)
-                    sender_last_read = user_last_read.get(sender_id, 0)
-                    if sender_last_read < message_id:
-                        unread -= 1
-                    message["unread_count"] = max(unread, 0)
+                    message_version = int(message.get("key_version") or 1)
+                    unread = 0
+                    for member in visible_members:
+                        if int(member.get("joined_key_version") or 1) > message_version:
+                            continue
+                        if member.get("id") == message["sender_id"]:
+                            continue
+                        if (member.get("last_read_message_id") or 0) < message["id"]:
+                            unread += 1
+                    message["unread_count"] = unread
 
         response: dict[str, object] = {"messages": messages}
         if include_meta:

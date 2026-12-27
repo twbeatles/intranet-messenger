@@ -103,13 +103,7 @@ def upload_profile_image():
     os.makedirs(profile_folder, exist_ok=True)
 
     user = get_user_by_id(session["user_id"])
-    if user and user.get("profile_image"):
-        try:
-            old_image_path = os.path.join(upload_folder, user["profile_image"])
-            if safe_file_delete(old_image_path):
-                logger.debug(f"Old profile image deleted: {user['profile_image']}")
-        except Exception as exc:
-            logger.warning(f"Old profile image deletion failed: {exc}")
+    old_image_relpath = user.get("profile_image") if user else None
 
     filename = f"{session['user_id']}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{uuid.uuid4().hex[:8]}.{ext}"
     file_path = os.path.join(profile_folder, filename)
@@ -118,10 +112,20 @@ def upload_profile_image():
     try:
         profile_image = f"profiles/{filename}"
         success = update_user_profile(session["user_id"], profile_image=profile_image)
-        if success:
-            return jsonify({"success": True, "profile_image": profile_image})
-        return jsonify({"error": "프로필 이미지 데이터베이스 업데이트 실패"}), 500
+        if not success:
+            safe_file_delete(file_path)
+            return jsonify({"error": "프로필 이미지 데이터베이스 업데이트 실패"}), 500
+        # ISSUE-006: DB 갱신 성공 후 구 파일을 삭제한다. 실패 시 아바타가 깨지지 않는다.
+        if old_image_relpath:
+            try:
+                old_image_path = os.path.join(upload_folder, old_image_relpath)
+                if safe_file_delete(old_image_path):
+                    logger.debug(f"Old profile image deleted: {old_image_relpath}")
+            except Exception as exc:
+                logger.warning(f"Old profile image deletion failed: {exc}")
+        return jsonify({"success": True, "profile_image": profile_image})
     except Exception as exc:
+        safe_file_delete(file_path)
         logger.error(f"Profile update error: {exc}")
         return jsonify({"error": f"프로필 처리 중 오류가 발생했습니다: {str(exc)}"}), 500
 
@@ -134,14 +138,15 @@ def delete_profile_image():
 
     user = get_user_by_id(session["user_id"])
     upload_folder = current_app.config.get("UPLOAD_FOLDER", UPLOAD_FOLDER)
-    if user and user.get("profile_image"):
+
+    # ISSUE-006: DB 갱신 성공 후 구 파일을 삭제한다.
+    old_image_relpath = user.get("profile_image") if user else None
+    success = update_user_profile(session["user_id"], profile_image="")
+    if not success:
+        return jsonify({"error": "프로필 이미지 삭제에 실패했습니다."}), 500
+    if old_image_relpath:
         try:
-            old_image_path = os.path.join(upload_folder, user["profile_image"])
-            safe_file_delete(old_image_path)
+            safe_file_delete(os.path.join(upload_folder, old_image_relpath))
         except Exception as exc:
             logger.warning(f"Profile image file deletion failed: {exc}")
-
-    success = update_user_profile(session["user_id"], profile_image="")
-    if success:
-        return jsonify({"success": True})
-    return jsonify({"error": "프로필 이미지 삭제에 실패했습니다."}), 500
+    return jsonify({"success": True})

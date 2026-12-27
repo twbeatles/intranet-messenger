@@ -12,6 +12,7 @@ REQUIRED_TABLES = {
     "users",
     "rooms",
     "room_members",
+    "room_keys",
     "messages",
     "polls",
     "poll_options",

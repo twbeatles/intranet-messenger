@@ -125,3 +125,64 @@ def test_close_poll(client):
     response = client.post(f'/api/polls/{poll_id}/close')
     assert response.status_code == 200
     assert response.json['success'] is True
+
+
+def test_concurrent_single_choice_votes_keep_single_row(client, app):
+    """ISSUE-005: 병렬 단일선택 투표는 직렬화되어 1행을 유지한다."""
+    import threading
+
+    from app.models.polls import vote_poll
+
+    client.post('/api/register', json={
+        'username': 'race_voter',
+        'password': 'password123',
+        'nickname': 'Race Voter'
+    })
+    client.post('/api/register', json={
+        'username': 'race_voter2',
+        'password': 'password123',
+        'nickname': 'Race Voter2'
+    })
+    client.post('/api/login', json={
+        'username': 'race_voter',
+        'password': 'password123'
+    })
+    me = client.get('/api/me').json['user']
+
+    room_id = client.post('/api/rooms', json={
+        'name': 'Race Room',
+        'members': [1, 2]
+    }).json['room_id']
+
+    poll = client.post(f'/api/rooms/{room_id}/polls', json={
+        'question': 'race?',
+        'options': ['A', 'B'],
+        'multiple_choice': False
+    }).json['poll']
+    poll_id = poll['id']
+    opt_a, opt_b = poll['options'][0]['id'], poll['options'][1]['id']
+
+    barrier = threading.Barrier(2)
+    results = []
+
+    def vote(option_id):
+        barrier.wait()
+        with app.app_context():
+            results.append(vote_poll(poll_id, option_id, me['id']))
+
+    threads = [threading.Thread(target=vote, args=(opt,)) for opt in (opt_a, opt_b)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=60)
+
+    assert len(results) == 2
+    assert all(ok for ok, _ in results)
+
+    with app.app_context():
+        from app.models import get_db
+        count = get_db().execute(
+            "SELECT COUNT(*) FROM poll_votes WHERE poll_id = ? AND user_id = ?",
+            (poll_id, me['id']),
+        ).fetchone()[0]
+    assert count == 1

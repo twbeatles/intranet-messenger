@@ -29,6 +29,10 @@ Expected output:
 - `backup/manual/backup_<UTC_TIMESTAMP>_<label>/uploads/...`
 - `backup/manual/backup_<UTC_TIMESTAMP>_<label>/manifest.json`
 
+Live-server note: backing up while the server runs prints a warning because the
+`uploads/` snapshot may race with live writes. Stop the server first for a
+fully consistent backup.
+
 ## Restore
 
 Preview:
