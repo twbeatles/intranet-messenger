@@ -90,29 +90,23 @@ def live_server(tmp_path_factory):
         pytest.skip("opt-in live E2E only (set RUN_LIVE_E2E=1); CI sets it")
     base_dir = str(tmp_path_factory.mktemp("live-e2e-"))
     port = _free_port()
+    # The server logs every request. A PIPE nobody drains fills up and blocks the
+    # whole gevent server, so output goes to a file that is polled for READY.
+    log_path = Path(base_dir) / "server.log"
+    log_file = log_path.open("w", encoding="utf-8")
     proc = subprocess.Popen(
         [sys.executable, str(REPO_ROOT / "tests" / "live_server.py"), str(port), base_dir],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(REPO_ROOT),
+        stdout=log_file, stderr=subprocess.STDOUT, cwd=str(REPO_ROOT),
     )
     try:
-        assert proc.stdout is not None
         start = time.time()
-        ready = ""
-        while time.time() - start < 60:
-            line = proc.stdout.readline()
-            if not line:
-                if proc.poll() is not None:
-                    break
-                time.sleep(0.2)
-                continue
-            ready += line
-            if f"READY {port}" in ready:
-                break
-        else:
-            proc.kill()
-            pytest.skip("live server did not bind (BLOCKED)")
-        if proc.poll() is not None:
-            pytest.skip("live server exited early (BLOCKED)")
+        while f"READY {port}" not in log_path.read_text(encoding="utf-8", errors="replace"):
+            if proc.poll() is not None:
+                pytest.skip("live server exited early (BLOCKED)")
+            if time.time() - start > 60:
+                proc.kill()
+                pytest.skip("live server did not bind (BLOCKED)")
+            time.sleep(0.2)
         _wait_http_ok(f"http://127.0.0.1:{port}/api/config")
         yield f"http://127.0.0.1:{port}"
     finally:
@@ -121,8 +115,7 @@ def live_server(tmp_path_factory):
             proc.wait(timeout=15)
         except subprocess.TimeoutExpired:
             proc.kill()
-        if proc.stdout is not None:
-            proc.stdout.close()
+        log_file.close()
 
 
 class _Api:
@@ -280,22 +273,16 @@ def test_browser_invitee_visibility_dom(live_server):
                 assert room_name in page.inner_text("#roomList")
                 page.get_by_text(room_name).first.click()
                 page.wait_for_selector("#chatContent:not(.hidden)", timeout=20000)
-                page.wait_for_function(
-                    "document.querySelector('#messagesContainer').innerText"
-                    f".includes({M2!r})",
-                    timeout=20000,
-                )
+                # wait_for_function(str) needs eval, which the app's CSP forbids.
+                messages = page.locator("#messagesContainer")
+                messages.get_by_text(M2).wait_for(timeout=20000)
                 container = page.inner_text("#messagesContainer")
                 assert M2 in container
                 assert M1 not in container
 
                 page.fill("#messageInput", "e2e-browser-live-send")
                 page.click("#sendBtn")
-                page.wait_for_function(
-                    "document.querySelector('#messagesContainer').innerText"
-                    ".includes('e2e-browser-live-send')",
-                    timeout=20000,
-                )
+                messages.get_by_text("e2e-browser-live-send").wait_for(timeout=20000)
             finally:
                 browser.close()
     except AssertionError:
