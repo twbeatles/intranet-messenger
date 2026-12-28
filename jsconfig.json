@@ -8,7 +8,7 @@
     "allowJs": true,
     "checkJs": true,
     "noEmit": true,
-    "module": "none",
+    "module": "preserve",
     "maxNodeModuleJsDepth": 0
   },
   "include": [

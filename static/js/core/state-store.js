@@ -10,6 +10,7 @@
         socket: null
     };
 
+    /** @param {string} name */
     function bindStateProperty(name) {
         Object.defineProperty(global, name, {
             configurable: true,
