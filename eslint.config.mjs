@@ -29,17 +29,7 @@ export default [
     ],
   },
   {
-    files: ["static/js/experimental/modules/**/*.js"],
-    languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
-      globals: browserGlobals,
-    },
-    rules: sharedRules,
-  },
-  {
     files: ["static/js/**/*.js"],
-    ignores: ["static/js/experimental/modules/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "script",

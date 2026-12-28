@@ -14,7 +14,7 @@ async function loadRooms() {
     try {
         var result = await api('/api/rooms');
         if (window.DEBUG) console.log('loadRooms fetched:', result);
-        rooms = result;
+        rooms = applyRoomOrder(result);
         window.rooms = rooms;  // 전역 노출 (notification.js에서 사용)
         renderRoomList();
         try {
@@ -38,6 +38,10 @@ var throttledLoadOnlineUsers = null;
 function reconcileRoomList(roomListEl) {
     if (!roomListEl) return;
     if (!Array.isArray(rooms)) rooms = [];
+
+    Array.from(roomListEl.children).forEach(function (el) {
+        if (!el.matches('.room-item[data-room-id]')) el.remove();
+    });
 
     var existing = {};
     Array.from(roomListEl.querySelectorAll('.room-item[data-room-id]')).forEach(function (el) {
@@ -85,7 +89,7 @@ function reconcileRoomList(roomListEl) {
         var innerHtml =
             avatarHtml +
             '<div class="room-info">' +
-            '<div class="room-name">' + escapeHtml(name) + ' 🏠 ' + pinnedIcon + '</div>' +
+            '<div class="room-name">' + escapeHtml(name) + pinnedIcon + '</div>' +
             '<div class="room-preview">' + preview + '</div>' +
             '</div>' +
             '<div class="room-meta">' +
@@ -99,6 +103,9 @@ function reconcileRoomList(roomListEl) {
             el = document.createElement('div');
             el.dataset.roomId = room.id;
             el.setAttribute('draggable', 'true');
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('data-kbd-click', '');
         } else {
             delete existing[idKey];
         }
@@ -110,7 +117,13 @@ function reconcileRoomList(roomListEl) {
             el._renderKey = renderKey;
         }
 
-        roomListEl.appendChild(el); // moves existing nodes to correct order
+        if (isActive) el.setAttribute('aria-current', 'true');
+        else el.removeAttribute('aria-current');
+
+        // moves existing nodes to correct order (포커스 유지)
+        var focused = document.activeElement === el;
+        roomListEl.appendChild(el);
+        if (focused) el.focus();
     });
 
     Object.keys(existing).forEach(function (k) {
@@ -195,10 +208,10 @@ function renderRoomList() {
 
         var unreadBadge = room.unread_count > 0 ? '<span class="unread-badge">' + room.unread_count + '</span>' : '';
 
-        return '<div class="room-item ' + (isActive ? 'active' : '') + ' ' + pinnedClass + '" data-room-id="' + room.id + '" draggable="true">' +
+        return '<div class="room-item ' + (isActive ? 'active' : '') + ' ' + pinnedClass + '" data-room-id="' + room.id + '" draggable="true" role="button" tabindex="0" data-kbd-click>' +
             avatarHtml +
             '<div class="room-info">' +
-            '<div class="room-name">' + escapeHtml(name) + ' 🔒 ' + pinnedIcon + '</div>' +
+            '<div class="room-name">' + escapeHtml(name) + pinnedIcon + '</div>' +
             '<div class="room-preview">' + preview + '</div>' +
             '</div>' +
             '<div class="room-meta">' +
@@ -334,7 +347,7 @@ async function openRoom(room) {
         if (chatContent) chatContent.classList.remove('hidden');
 
         var name = room.name || (room.type === 'direct' && room.partner ? room.partner.nickname : '대화방');
-        if (chatName) chatName.innerHTML = escapeHtml(name) + ' 🔒';
+        if (chatName) chatName.textContent = name;
         if (chatAvatar) chatAvatar.textContent = name[0].toUpperCase();
         if (chatStatus) {
             chatStatus.textContent = room.type === 'direct' && room.partner
@@ -446,26 +459,23 @@ async function openNewChatModal() {
             var avatarHtml = safePath
                 ? '<div class="user-item-avatar has-image"><img src="/uploads/' + safePath + '" alt="프로필"></div>'
                 : '<div class="user-item-avatar">' + initial + '</div>';
-            return '<div class="user-item" data-user-id="' + u.id + '">' +
+            return '<label class="user-item" data-user-id="' + u.id + '">' +
                 avatarHtml +
                 '<div class="user-item-info">' +
                 '<div class="user-item-name">' + escapeHtml(u.nickname || '사용자') + '</div>' +
                 '<div class="user-item-status ' + u.status + '">' + (u.status === 'online' ? '온라인' : '오프라인') + '</div>' +
                 '</div>' +
                 '<input type="checkbox" class="user-checkbox">' +
-                '</div>';
+                '</label>';
         }).join('');
 
         userList.querySelectorAll('.user-item').forEach(function (el) {
-            el.onclick = function () {
-                var cb = el.querySelector('.user-checkbox');
-                cb.checked = !cb.checked;
-                el.classList.toggle('selected', cb.checked);
-            };
+            var cb = el.querySelector('.user-checkbox');
+            cb.onchange = function () { el.classList.toggle('selected', cb.checked); };
         });
 
         var newChatModal = $('newChatModal');
-        if (newChatModal) newChatModal.classList.add('active');
+        openModal(newChatModal);
     } catch (err) {
         console.error('사용자 목록 로드 실패:', err);
         showToast('사용자 목록을 불러오지 못했습니다.', 'error');
@@ -494,7 +504,7 @@ async function createRoom() {
         });
 
         if (result.success) {
-            $('newChatModal').classList.remove('active');
+            closeModal('newChatModal');
             await loadRooms();
             var room = rooms.find(function (r) { return r.id === result.room_id; });
             if (room) {
@@ -535,24 +545,21 @@ async function openInviteModal() {
                 var avatarHtml = safePath
                     ? '<div class="user-item-avatar has-image"><img src="/uploads/' + safePath + '" alt="프로필"></div>'
                     : '<div class="user-item-avatar">' + initial + '</div>';
-                return '<div class="user-item" data-user-id="' + u.id + '">' +
+                return '<label class="user-item" data-user-id="' + u.id + '">' +
                     avatarHtml +
                     '<div class="user-item-info">' +
                     '<div class="user-item-name">' + escapeHtml(u.nickname || '사용자') + '</div>' +
                     '</div>' +
                     '<input type="checkbox" class="user-checkbox">' +
-                    '</div>';
+                    '</label>';
             }).join('');
 
         inviteUserList.querySelectorAll('.user-item').forEach(function (el) {
-            el.onclick = function () {
-                var cb = el.querySelector('.user-checkbox');
-                cb.checked = !cb.checked;
-                el.classList.toggle('selected', cb.checked);
-            };
+            var cb = el.querySelector('.user-checkbox');
+            cb.onchange = function () { el.classList.toggle('selected', cb.checked); };
         });
 
-        $('inviteModal').classList.add('active');
+        openModal('inviteModal');
     } catch (err) {
         console.error('사용자 목록 로드 실패:', err);
     }
@@ -581,7 +588,7 @@ async function confirmInvite() {
             });
         }));
 
-        $('inviteModal').classList.remove('active');
+        closeModal('inviteModal');
         showToast('멤버를 초대했습니다.', 'success');
         if (typeof throttledLoadRooms === 'function') throttledLoadRooms(); else loadRooms();
     } catch (err) {
@@ -600,7 +607,10 @@ async function confirmInvite() {
 async function editRoomName() {
     if (!currentRoom) return;
 
-    var newName = prompt('새 대화방 이름:', currentRoom.name || '');
+    $('roomSettingsMenu').classList.remove('active');
+    var room = currentRoom;
+    var newName = await uiPrompt({ title: '대화방 이름 변경', label: '새 이름', value: room.name || '', confirmLabel: '변경' });
+    if (!currentRoom || currentRoom.id !== room.id) return;
     if (newName && newName.trim()) {
         try {
             var result = await api('/api/rooms/' + currentRoom.id + '/name', {
@@ -611,11 +621,12 @@ async function editRoomName() {
             if (result.success) {
                 currentRoom.name = newName.trim();
                 var chatName = document.getElementById('chatName');
-                if (chatName) chatName.innerHTML = escapeHtml(newName.trim()) + ' 🔒';
+                if (chatName) chatName.textContent = newName.trim();
                 if (typeof throttledLoadRooms === 'function') throttledLoadRooms(); else loadRooms();
             }
         } catch (err) {
             console.error('이름 변경 실패:', err);
+            showToast('대화방 이름 변경에 실패했습니다: ' + (err.message || err), 'error');
         }
     }
 
@@ -648,6 +659,7 @@ async function togglePinRoom(targetRoom) {
         }
     } catch (err) {
         console.error('고정 설정 실패:', err);
+        showToast('상단 고정 설정에 실패했습니다.', 'error');
     }
 
     $('roomSettingsMenu').classList.remove('active');
@@ -679,6 +691,7 @@ async function toggleMuteRoom(targetRoom) {
         }
     } catch (err) {
         console.error('알림 설정 실패:', err);
+        showToast('알림 설정 변경에 실패했습니다.', 'error');
     }
 
     $('roomSettingsMenu').classList.remove('active');
@@ -737,7 +750,7 @@ async function viewMembers() {
             }
 
             var membersModal = $('membersModal');
-            if (membersModal) membersModal.classList.add('active');
+            openModal(membersModal);
         }
     } catch (err) {
         console.error('멤버 조회 실패:', err);
@@ -757,9 +770,13 @@ async function leaveRoom(targetRoom) {
     if (!room) return;
 
     var roomName = room.name || (room.partner ? room.partner.nickname : '대화방');
-    var confirmMsg = '"' + roomName + '" 대화방을 나가시겠습니까?\n\n⚠️ 나가면 대화 내역을 더 이상 볼 수 없습니다.';
-
-    if (!confirm(confirmMsg)) return;
+    var ok = await uiConfirm({
+        title: '대화방 나가기',
+        message: '"' + roomName + '" 대화방을 나가면 대화 내역을 더 이상 볼 수 없습니다.',
+        confirmLabel: '나가기',
+        danger: true
+    });
+    if (!ok) return;
 
     var leftRoomId = room.id;
 
@@ -814,10 +831,10 @@ async function loadOnlineUsers() {
         onlineUsersList.innerHTML = users.map(function (u) {
             var initial = (u.nickname && u.nickname.length > 0) ? u.nickname[0].toUpperCase() : '?';
             var name = u.nickname || '사용자';
-            return '<div class="online-user" data-user-id="' + u.id + '" title="' + escapeHtml(name) + '">' +
+            return '<button type="button" class="online-user" data-user-id="' + u.id + '" aria-label="' + escapeHtml(name) + '님과 대화">' +
                 initial +
-                '<span class="online-user-tooltip">' + escapeHtml(name) + '</span>' +
-                '</div>';
+                '<span class="online-user-tooltip" aria-hidden="true">' + escapeHtml(name) + '</span>' +
+                '</button>';
         }).join('');
 
         onlineUsersList.querySelectorAll('.online-user').forEach(function (el) {
@@ -975,81 +992,119 @@ function restoreOnlineSectionState() {
 }
 
 // ============================================================================
-// [v4.33] 대화방 컨텍스트 메뉴
+// 대화방 컨텍스트 메뉴 (우클릭, Shift+F10, 터치 길게 누르기)
 // ============================================================================
 
 var activeContextMenu = null;
+var contextMenuReturnId = null;
 
 /**
  * 대화방 컨텍스트 메뉴 표시
- * @param {Event} e - 마우스 이벤트
+ * @param {Event} e - contextmenu 이벤트
  * @param {Object} room - 대화방 객체
  */
 function showRoomContextMenu(e, room) {
     e.preventDefault();
     closeRoomContextMenu();
 
+    var anchor = e.target.closest('.room-item');
+    contextMenuReturnId = room.id;
+
     var menu = document.createElement('div');
     menu.className = 'room-context-menu';
+    // 'auto' 는 쓰지 않는다. contextmenu 가 누르는 순간 발생하는 macOS/Linux 에서는
+    // 뒤이은 버튼 떼기가 바깥 클릭으로 처리되어 메뉴가 바로 닫힌다.
+    menu.setAttribute('popover', 'manual');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', '대화방 메뉴');
+
+    function item(action, label, extra) {
+        return '<button type="button" role="menuitem" tabindex="-1" class="context-item' + (extra || '') +
+            '" data-action="' + action + '">' + label + '</button>';
+    }
+
     menu.innerHTML =
-        '<div class="context-item" data-action="open">💬 열기</div>' +
-        '<div class="context-item" data-action="pin">' + (room.pinned ? '📌 고정 해제' : '📌 상단 고정') + '</div>' +
-        '<div class="context-item" data-action="mute">' + (room.muted ? '🔔 알림 켜기' : '🔕 알림 끄기') + '</div>' +
-        '<div class="context-divider"></div>' +
-        '<div class="context-item danger" data-action="leave">🚪 나가기</div>';
+        item('open', '💬 열기') +
+        item('pin', room.pinned ? '📌 고정 해제' : '📌 상단 고정') +
+        item('mute', room.muted ? '🔔 알림 켜기' : '🔕 알림 끄기') +
+        (canMoveRoom(room.id, -1) ? item('up', '⬆ 위로 이동') : '') +
+        (canMoveRoom(room.id, 1) ? item('down', '⬇ 아래로 이동') : '') +
+        (hasCustomRoomOrder() ? item('reset-order', '↺ 최근 대화순으로 정렬') : '') +
+        '<div class="context-divider" role="separator"></div>' +
+        item('leave', '🚪 나가기', ' danger');
 
-    // 위치 계산
-    menu.style.left = e.clientX + 'px';
-    menu.style.top = e.clientY + 'px';
+    // 랜드마크(aside) 안에 둔다. popover 는 top layer 에 그려지므로 위치에는 영향이 없다.
+    (document.getElementById('sidebar') || document.body).appendChild(menu);
+    activeContextMenu = menu;
+    if (menu.showPopover) menu.showPopover();
 
-    // 화면 벗어남 방지
-    document.body.appendChild(menu);
+    // 키보드로 연 경우 좌표가 (0, 0)이므로 항목 위치를 기준으로 삼는다.
+    var x = e.clientX;
+    var y = e.clientY;
+    if (!x && !y && anchor) {
+        var anchorRect = anchor.getBoundingClientRect();
+        x = anchorRect.left + 24;
+        y = anchorRect.top + anchorRect.height / 2;
+    }
     var rect = menu.getBoundingClientRect();
-    if (rect.right > window.innerWidth) {
-        menu.style.left = (window.innerWidth - rect.width - 10) + 'px';
-    }
-    if (rect.bottom > window.innerHeight) {
-        menu.style.top = (window.innerHeight - rect.height - 10) + 'px';
-    }
+    menu.style.left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)) + 'px';
 
-    // 클릭 핸들러
-    menu.querySelectorAll('.context-item').forEach(function (item) {
-        item.onclick = function () {
-            var action = item.dataset.action;
-            closeRoomContextMenu();
+    menu.addEventListener('click', function (event) {
+        var button = event.target.closest('.context-item');
+        if (!button) return;
+        var action = button.dataset.action;
+        closeRoomContextMenu(true);
 
-            switch (action) {
-                case 'open':
-                    openRoom(room);
-                    break;
-                case 'pin':
-                    togglePinRoom(room);
-                    break;
-                case 'mute':
-                    toggleMuteRoom(room);
-                    break;
-                case 'leave':
-                    leaveRoom(room);
-                    break;
-            }
-        };
+        switch (action) {
+            case 'open': openRoom(room); break;
+            case 'pin': togglePinRoom(room); break;
+            case 'mute': toggleMuteRoom(room); break;
+            case 'up': moveRoom(room.id, -1); break;
+            case 'down': moveRoom(room.id, 1); break;
+            case 'reset-order': resetRoomOrder(); break;
+            case 'leave': leaveRoom(room); break;
+        }
     });
 
-    activeContextMenu = menu;
+    menu.addEventListener('keydown', handleRoomMenuKeydown);
+    var first = menu.querySelector('.context-item');
+    if (first) first.focus();
+}
 
-    // 다른 곳 클릭시 닫기
-    setTimeout(function () {
-        document.addEventListener('click', closeRoomContextMenu, { once: true });
-    }, 0);
+function handleRoomMenuKeydown(e) {
+    var items = Array.from(e.currentTarget.querySelectorAll('.context-item'));
+    var index = items.indexOf(document.activeElement);
+    var next = null;
+
+    if (e.key === 'ArrowDown') next = items[(index + 1) % items.length];
+    else if (e.key === 'ArrowUp') next = items[(index - 1 + items.length) % items.length];
+    else if (e.key === 'Home') next = items[0];
+    else if (e.key === 'End') next = items[items.length - 1];
+    else if (e.key === 'Escape' || e.key === 'Tab') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeRoomContextMenu(true);
+        return;
+    } else return;
+
+    e.preventDefault();
+    next.focus();
 }
 
 /**
  * 컨텍스트 메뉴 닫기
+ * @param {boolean} restoreFocus - 메뉴를 연 대화방 항목으로 포커스를 돌릴지 여부
  */
-function closeRoomContextMenu() {
-    if (activeContextMenu && activeContextMenu.parentNode) {
-        activeContextMenu.parentNode.removeChild(activeContextMenu);
-        activeContextMenu = null;
+function closeRoomContextMenu(restoreFocus) {
+    var menu = activeContextMenu;
+    if (!menu) return;
+    activeContextMenu = null;
+    var hadFocus = menu.contains(document.activeElement);
+    menu.remove();
+    if (restoreFocus === true || hadFocus) {
+        var el = document.querySelector('.room-item[data-room-id="' + contextMenuReturnId + '"]');
+        if (el) el.focus();
     }
 }
 
@@ -1062,22 +1117,118 @@ function initRoomContextMenu() {
 
     roomListEl.addEventListener('contextmenu', function (e) {
         var roomItem = e.target.closest('.room-item');
-        if (roomItem) {
-            var roomId = parseInt(roomItem.dataset.roomId);
-            var room = rooms.find(function (r) { return r.id === roomId; });
-            if (room) {
-                showRoomContextMenu(e, room);
-            }
-        }
+        if (!roomItem) return;
+        var roomId = parseInt(roomItem.dataset.roomId, 10);
+        var room = rooms.find(function (r) { return r.id === roomId; });
+        if (room) showRoomContextMenu(e, room);
     });
+
+    // 바깥을 누르거나 창 크기가 바뀌면 닫는다.
+    document.addEventListener('pointerdown', function (e) {
+        if (activeContextMenu && !activeContextMenu.contains(e.target)) closeRoomContextMenu(false);
+    });
+    window.addEventListener('resize', function () { closeRoomContextMenu(false); });
+    window.addEventListener('blur', function () { closeRoomContextMenu(false); });
 }
 
 // ============================================================================
-// [v4.34] 대화방 드래그앤드롭 정렬
+// 대화방 정렬 (드래그앤드롭, 메뉴의 위/아래 이동)
+// 고정한 대화방은 항상 위에 두고, 같은 그룹 안에서만 순서를 바꾼다.
 // ============================================================================
 
 var draggedRoom = null;
-var dragStartY = 0;
+
+function roomOrderKey() {
+    var userId = typeof currentUser !== 'undefined' && currentUser ? currentUser.id : '';
+    return 'roomOrder:' + userId;
+}
+
+function readRoomOrder() {
+    try {
+        var order = JSON.parse(localStorage.getItem(roomOrderKey()) || 'null');
+        return Array.isArray(order) ? order : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function hasCustomRoomOrder() {
+    return readRoomOrder() !== null;
+}
+
+/**
+ * 저장해 둔 순서를 서버 목록에 적용한다. 아직 순서가 없는 새 대화방은 위에 둔다.
+ */
+function applyRoomOrder(list) {
+    var order = readRoomOrder();
+    if (!order || !Array.isArray(list)) return list;
+
+    return list.slice().sort(function (a, b) {
+        var pinned = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+        if (pinned) return pinned;
+        return order.indexOf(a.id) - order.indexOf(b.id);
+    });
+}
+
+function saveRoomOrder() {
+    try {
+        localStorage.setItem(roomOrderKey(), JSON.stringify(rooms.map(function (r) { return r.id; })));
+    } catch (e) {
+        console.warn('대화방 순서 저장 실패:', e);
+    }
+}
+
+function setRoomList(list) {
+    rooms = list;
+    window.rooms = rooms;
+    saveRoomOrder();
+    renderRoomList();
+    updateRoomOrderMenu();
+}
+
+function canMoveRoom(roomId, delta) {
+    var index = rooms.findIndex(function (r) { return r.id === roomId; });
+    if (index === -1) return false;
+    var neighbor = rooms[index + delta];
+    return !!neighbor && !!neighbor.pinned === !!rooms[index].pinned;
+}
+
+function moveRoom(roomId, delta) {
+    if (!canMoveRoom(roomId, delta)) return;
+    var index = rooms.findIndex(function (r) { return r.id === roomId; });
+    var list = rooms.slice();
+    var moved = list[index];
+    list[index] = list[index + delta];
+    list[index + delta] = moved;
+
+    var focused = document.activeElement;
+    setRoomList(list);
+    if (focused && focused.isConnected && focused.focus) focused.focus();
+    showToast(delta < 0 ? '대화방을 위로 옮겼습니다.' : '대화방을 아래로 옮겼습니다.', 'success');
+}
+
+function moveCurrentRoom(delta) {
+    if (currentRoom) moveRoom(currentRoom.id, delta);
+}
+
+async function resetRoomOrder() {
+    try {
+        localStorage.removeItem(roomOrderKey());
+    } catch (e) { }
+    await loadRooms();
+    updateRoomOrderMenu();
+    showToast('최근 대화순으로 정렬합니다.', 'success');
+}
+
+/** 헤더의 대화방 메뉴(터치 기기용)에서 이동 항목의 상태를 맞춘다. */
+function updateRoomOrderMenu() {
+    var up = document.getElementById('moveRoomUpBtn');
+    var down = document.getElementById('moveRoomDownBtn');
+    var reset = document.getElementById('resetRoomOrderBtn');
+    if (up) up.disabled = !currentRoom || !canMoveRoom(currentRoom.id, -1);
+    if (down) down.disabled = !currentRoom || !canMoveRoom(currentRoom.id, 1);
+    if (reset) reset.hidden = !hasCustomRoomOrder();
+}
 
 /**
  * 대화방 드래그앤드롭 초기화
@@ -1088,212 +1239,76 @@ function initRoomDragDrop() {
 
     roomListEl.addEventListener('dragstart', handleRoomDragStart);
     roomListEl.addEventListener('dragover', handleRoomDragOver);
-    roomListEl.addEventListener('dragenter', handleRoomDragEnter);
-    roomListEl.addEventListener('dragleave', handleRoomDragLeave);
     roomListEl.addEventListener('drop', handleRoomDrop);
-    roomListEl.addEventListener('dragend', handleRoomDragEnd);
+    roomListEl.addEventListener('dragend', cleanupDrag);
 }
 
-/**
- * 드래그 시작
- */
 function handleRoomDragStart(e) {
     var roomItem = e.target.closest('.room-item');
     if (!roomItem) return;
 
+    closeRoomContextMenu(false);
     draggedRoom = roomItem;
-    dragStartY = e.clientY;
-
     roomItem.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', roomItem.dataset.roomId);
-
-    // 드래그 이미지 설정
-    var dragImage = roomItem.cloneNode(true);
-    dragImage.style.opacity = '0.7';
-    dragImage.style.position = 'absolute';
-    dragImage.style.left = '-9999px';
-    document.body.appendChild(dragImage);
-    e.dataTransfer.setDragImage(dragImage, 0, 0);
-    setTimeout(function () {
-        document.body.removeChild(dragImage);
-    }, 0);
 }
 
-/**
- * 드래그 오버
- */
-function handleRoomDragOver(e) {
-    e.preventDefault();
-    if (!draggedRoom) return;
-
-    e.dataTransfer.dropEffect = 'move';
-
-    var roomItem = e.target.closest('.room-item');
-    if (!roomItem || roomItem === draggedRoom) return;
-
-    var rect = roomItem.getBoundingClientRect();
-    var midY = rect.top + rect.height / 2;
-
-    // 드래그 위치에 따라 위/아래 표시
-    var roomList = document.getElementById('roomList');
-    var items = Array.from(roomList.querySelectorAll('.room-item'));
-
-    items.forEach(function (item) {
+function clearDropIndicators() {
+    document.querySelectorAll('#roomList .room-item').forEach(function (item) {
         item.classList.remove('drag-over-top', 'drag-over-bottom');
     });
-
-    if (e.clientY < midY) {
-        roomItem.classList.add('drag-over-top');
-    } else {
-        roomItem.classList.add('drag-over-bottom');
-    }
 }
 
-/**
- * 드래그 진입
- */
-function handleRoomDragEnter(e) {
-    e.preventDefault();
+/** 놓을 수 있는 대상(같은 고정 그룹의 다른 대화방)이면 반환한다. */
+function getDropTarget(e) {
+    var target = e.target.closest('.room-item');
+    if (!draggedRoom || !target || target === draggedRoom) return null;
+    if (target.classList.contains('pinned') !== draggedRoom.classList.contains('pinned')) return null;
+    return target;
 }
 
-/**
- * 드래그 이탈
- */
-function handleRoomDragLeave(e) {
-    var roomItem = e.target.closest('.room-item');
-    if (roomItem) {
-        roomItem.classList.remove('drag-over-top', 'drag-over-bottom');
-    }
+function isUpperHalf(e, element) {
+    var rect = element.getBoundingClientRect();
+    return e.clientY < rect.top + rect.height / 2;
 }
 
-/**
- * 드롭
- */
-function handleRoomDrop(e) {
-    e.preventDefault();
+function handleRoomDragOver(e) {
     if (!draggedRoom) return;
+    clearDropIndicators();
+    var target = getDropTarget(e);
+    if (!target) return;
 
-    var targetItem = e.target.closest('.room-item');
-    if (!targetItem || targetItem === draggedRoom) {
-        cleanupDrag();
-        return;
-    }
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    target.classList.add(isUpperHalf(e, target) ? 'drag-over-top' : 'drag-over-bottom');
+}
 
-    var roomList = document.getElementById('roomList');
-    var items = Array.from(roomList.querySelectorAll('.room-item'));
+function handleRoomDrop(e) {
+    var target = getDropTarget(e);
+    if (!target) return;
+    e.preventDefault();
 
-    var draggedIndex = items.indexOf(draggedRoom);
-    var targetIndex = items.indexOf(targetItem);
-
-    // 드롭 위치 계산
-    var rect = targetItem.getBoundingClientRect();
-    var midY = rect.top + rect.height / 2;
-    var insertBefore = e.clientY < midY;
-
-    // DOM에서 이동
-    if (insertBefore) {
-        roomList.insertBefore(draggedRoom, targetItem);
-    } else {
-        roomList.insertBefore(draggedRoom, targetItem.nextSibling);
-    }
-
-    // rooms 배열 순서 업데이트
-    var draggedRoomId = parseInt(draggedRoom.dataset.roomId);
-    var targetRoomId = parseInt(targetItem.dataset.roomId);
-
-    var draggedRoomObj = rooms.find(function (r) { return r.id === draggedRoomId; });
-    var targetRoomIndex = rooms.findIndex(function (r) { return r.id === targetRoomId; });
-
-    if (draggedRoomObj && targetRoomIndex !== -1) {
-        // 배열에서 제거
-        rooms = rooms.filter(function (r) { return r.id !== draggedRoomId; });
-
-        // 새 위치에 삽입
-        var newIndex = insertBefore ? targetRoomIndex : targetRoomIndex + 1;
-        if (draggedIndex < targetRoomIndex) newIndex--;
-        rooms.splice(Math.max(0, newIndex), 0, draggedRoomObj);
-
-        // 순서 저장
-        saveRoomOrder();
-    }
-
+    var draggedId = parseInt(draggedRoom.dataset.roomId, 10);
+    var targetId = parseInt(target.dataset.roomId, 10);
+    var before = isUpperHalf(e, target);
     cleanupDrag();
+
+    var moved = rooms.find(function (r) { return r.id === draggedId; });
+    if (!moved) return;
+    var list = rooms.filter(function (r) { return r.id !== draggedId; });
+    var index = list.findIndex(function (r) { return r.id === targetId; });
+    if (index === -1) return;
+    list.splice(before ? index : index + 1, 0, moved);
+
+    setRoomList(list);
     showToast('대화방 순서가 변경되었습니다.', 'success');
 }
 
-/**
- * 드래그 종료
- */
-function handleRoomDragEnd(e) {
-    cleanupDrag();
-}
-
-/**
- * 드래그 정리
- */
 function cleanupDrag() {
-    if (draggedRoom) {
-        draggedRoom.classList.remove('dragging');
-    }
-
-    var roomList = document.getElementById('roomList');
-    if (roomList) {
-        roomList.querySelectorAll('.room-item').forEach(function (item) {
-            item.classList.remove('drag-over-top', 'drag-over-bottom');
-        });
-    }
-
+    if (draggedRoom) draggedRoom.classList.remove('dragging');
+    clearDropIndicators();
     draggedRoom = null;
-}
-
-/**
- * 대화방 순서 저장 (로컬 스토리지)
- */
-function saveRoomOrder() {
-    try {
-        var order = rooms.map(function (r) { return r.id; });
-        localStorage.setItem('roomOrder', JSON.stringify(order));
-    } catch (e) {
-        console.warn('대화방 순서 저장 실패:', e);
-    }
-}
-
-/**
- * 대화방 순서 복원 (로컬 스토리지에서)
- */
-function restoreRoomOrder() {
-    try {
-        var orderStr = localStorage.getItem('roomOrder');
-        if (!orderStr) return;
-
-        var order = JSON.parse(orderStr);
-        if (!Array.isArray(order)) return;
-
-        // 순서에 따라 rooms 배열 정렬
-        rooms.sort(function (a, b) {
-            var indexA = order.indexOf(a.id);
-            var indexB = order.indexOf(b.id);
-
-            // 순서에 없는 항목은 맨 뒤로
-            if (indexA === -1) indexA = order.length;
-            if (indexB === -1) indexB = order.length;
-
-            return indexA - indexB;
-        });
-    } catch (e) {
-        console.warn('대화방 순서 복원 실패:', e);
-    }
-}
-
-/**
- * 대화방 항목에 draggable 속성 추가
- */
-function enableRoomDragging() {
-    var roomItems = document.querySelectorAll('.room-item');
-    roomItems.forEach(function (item) {
-        item.setAttribute('draggable', 'true');
-    });
 }
 
 // ============================================================================
@@ -1325,5 +1340,6 @@ window.closeRoomContextMenu = closeRoomContextMenu;
 window.initRoomContextMenu = initRoomContextMenu;
 // [v4.34] 드래그앤드롭 정렬
 window.initRoomDragDrop = initRoomDragDrop;
-window.restoreRoomOrder = restoreRoomOrder;
-window.enableRoomDragging = enableRoomDragging;
+window.moveCurrentRoom = moveCurrentRoom;
+window.resetRoomOrder = resetRoomOrder;
+window.updateRoomOrderMenu = updateRoomOrderMenu;

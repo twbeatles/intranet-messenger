@@ -754,7 +754,7 @@ function handleRoomNameUpdated(data) {
     if (currentRoom && currentRoom.id === data.room_id) {
         currentRoom.name = data.name;
         var chatName = document.getElementById('chatName');
-        if (chatName) chatName.innerHTML = escapeHtml(data.name) + ' 🔒';
+        if (chatName) chatName.textContent = data.name;
     }
 }
 

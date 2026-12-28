@@ -13,7 +13,7 @@
 function openProfileModal() {
     var profileModal = $('profileModal');
     if (!profileModal) return;
-    profileModal.classList.add('active');
+    openModal(profileModal);
 
     // 현재 사용자 정보로 폼 채우기
     var profileNickname = $('profileNickname');
@@ -30,7 +30,7 @@ function openProfileModal() {
  */
 function closeProfileModal() {
     var profileModal = $('profileModal');
-    if (profileModal) profileModal.classList.remove('active');
+    closeModal(profileModal);
 }
 
 
@@ -217,7 +217,7 @@ async function deleteProfileImage() {
         return;
     }
 
-    if (!confirm('프로필 사진을 삭제하시겠습니까?')) return;
+    if (!(await uiConfirm({ title: '프로필 사진 삭제', message: '기본 이미지로 되돌립니다.', confirmLabel: '삭제', danger: true }))) return;
 
     try {
         var result = await api('/api/profile/image', { method: 'DELETE' });
@@ -323,13 +323,16 @@ async function changePassword() {
  * 회원 탈퇴
  */
 async function deleteAccount() {
-    if (!confirm('정말 탈퇴하시겠습니까?\n\n⚠️ 이 작업은 되돌릴 수 없습니다.')) return;
-
-    var password = prompt('탈퇴를 진행하려면 현재 비밀번호를 입력해주세요:');
-    if (!password) {
-        showToast('비밀번호를 입력해야 합니다.', 'warning');
-        return;
-    }
+    var password = await uiPrompt({
+        title: '회원 탈퇴',
+        message: '모든 대화방에서 나가고 계정이 삭제됩니다. 되돌릴 수 없습니다.',
+        label: '현재 비밀번호',
+        type: 'password',
+        autocomplete: 'current-password',
+        confirmLabel: '탈퇴',
+        danger: true
+    });
+    if (!password) return;
 
     try {
         var result = await api('/api/me', {

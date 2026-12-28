@@ -13,6 +13,7 @@ from datetime import datetime
 from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QApplication,
     QCheckBox,
     QGroupBox,
@@ -110,6 +111,8 @@ class ServerWindow(QMainWindow):
         self.port_spin = QSpinBox()
         self.port_spin.setRange(1000, 65535)
         self.port_spin.setValue(DEFAULT_PORT)
+        # QSS 를 입힌 QSpinBox 는 화살표가 그려지지 않는다. 입력/방향키/휠로 조절한다.
+        self.port_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         server_layout.addWidget(self.port_spin)
         server_layout.addSpacing(10)
 
@@ -188,7 +191,7 @@ class ServerWindow(QMainWindow):
         self.network_url.setStyleSheet("font-size: 14px; color: #F8FAFC;")
         info_layout.addWidget(self.network_url)
 
-        self.encryption_info = QLabel("🔒 종단간 암호화(E2E) 적용: 서버 관리자도 메시지 내용 확인 불가")
+        self.encryption_info = QLabel("🔒 메시지 암호화 저장 (방 키는 서버가 관리하며, 종단간 암호화는 아닙니다)")
         self.encryption_info.setStyleSheet("font-size: 12px; color: #10B981;")
         info_layout.addWidget(self.encryption_info)
 

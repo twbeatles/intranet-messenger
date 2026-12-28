@@ -24,7 +24,7 @@ window.MessengerApp.features.rooms = {
     closeRoomContextMenu: window.closeRoomContextMenu,
     initRoomContextMenu: window.initRoomContextMenu,
     initRoomDragDrop: window.initRoomDragDrop,
-    restoreRoomOrder: window.restoreRoomOrder,
-    enableRoomDragging: window.enableRoomDragging
+    moveCurrentRoom: window.moveCurrentRoom,
+    resetRoomOrder: window.resetRoomOrder
 };
 

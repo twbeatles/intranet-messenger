@@ -30,7 +30,6 @@
   ],
   "exclude": [
     "node_modules",
-    "static/js/**/*.min.js",
-    "static/js/experimental/**/*"
+    "static/js/**/*.min.js"
   ]
 }

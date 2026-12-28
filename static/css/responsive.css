@@ -3,18 +3,31 @@
 }
 
 @media (max-width: 768px) {
-    .sidebar {
-        position: absolute;
-        left: 0;
+    /* 대화 목록: 왼쪽에서 밀려 나오는 패널. 여닫는 클래스는 .active 하나다. */
+    .sidebar,
+    [data-theme="light"] .sidebar {
+        position: fixed;
         top: 0;
         bottom: 0;
-        z-index: 100;
+        left: 0;
+        width: min(340px, 86vw);
+        max-width: 320px;
+        z-index: 999;
+        background: var(--bg-darker);
         transform: translateX(-100%);
-        transition: transform 0.3s;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .sidebar.active {
         transform: translateX(0);
+        box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 대화를 고르기 전에는 목록이 첫 화면이다. */
+    .app-container:has(#chatContent.hidden) .sidebar {
+        transform: none;
+        width: 100%;
+        max-width: none;
     }
 
     .mobile-menu-btn {
@@ -40,33 +53,10 @@
     gap: 20px;
 }
 
-.profile-image-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-}
-
 .profile-image-preview {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), #10B981);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 36px;
-    color: white;
-    font-weight: bold;
-    overflow: hidden;
+
     border: 3px solid var(--bg-light);
     box-shadow: var(--shadow);
-}
-
-.profile-image-preview img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
 }
 
 .profile-form {
@@ -101,5 +91,3 @@
     outline: none;
     border-color: var(--primary);
 }
-
-/* ============================================

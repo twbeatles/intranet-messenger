@@ -1,12 +1,5 @@
 .message-context-menu {
-    position: fixed;
-    background: var(--bg-light);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 6px 0;
-    min-width: 160px;
-    z-index: 10000;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
     animation: contextMenuFadeIn 0.15s ease;
 }
 
@@ -23,18 +16,12 @@
 }
 
 .context-menu-item {
-    padding: 10px 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    transition: background 0.15s, color 0.15s;
+
     color: var(--text);
 }
 
 .context-menu-item:hover {
-    background: var(--primary-light);
+
     color: var(--primary);
 }
 
@@ -63,7 +50,7 @@
 .message {
     display: flex;
     margin-bottom: 8px;
-    animation: fadeIn 0.2s ease;
+
     /* [v4.30] 성능 최적화: 레이아웃 격리 및 GPU 가속 */
     contain: layout style;
     will-change: transform, opacity;
@@ -82,57 +69,13 @@
 }
 
 /* [v4.33] 메시지 하이라이트 효과 (답장 클릭 시) */
-.message.highlight {
-    animation: messageHighlight 2s ease-out;
-}
-
-@keyframes messageHighlight {
-    0% {
-        background-color: rgba(16, 185, 129, 0.3);
-        transform: scale(1.02);
-        box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-    }
-
-    50% {
-        background-color: rgba(16, 185, 129, 0.15);
-    }
-
-    100% {
-        background-color: transparent;
-        transform: scale(1);
-        box-shadow: none;
-    }
-}
 
 /* ============================================
    [v4.34] 연속 메시지 그룹화
    ============================================ */
-.message.grouped {
-    margin-bottom: 2px;
-}
-
-.message.grouped .message-avatar {
-    visibility: hidden;
-}
-
-.message.grouped .message-sender {
-    display: none;
-}
-
-.message.grouped .message-bubble {
-    border-radius: 6px 18px 18px 6px;
-}
 
 .message.grouped.sent .message-bubble {
     border-radius: 18px 6px 6px 18px;
-}
-
-.message.first-in-group {
-    margin-top: 12px;
-}
-
-.message.last-in-group {
-    margin-bottom: 12px;
 }
 
 .message.last-in-group .message-bubble {
@@ -295,29 +238,15 @@
     color: #61afef;
 }
 
-.message-code-block .operator {
-    color: #56b6c2;
-}
-
-.message-code-block .variable {
-    color: #e06c75;
-}
-
 .message.sent {
     flex-direction: row-reverse;
 }
 
 .message-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--secondary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+
     margin: 0 12px;
     flex-shrink: 0;
-    font-size: 14px;
+
 }
 
 .message-content {
@@ -344,7 +273,7 @@
     line-height: 1.6;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.05);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
 }
 
 .message-bubble:hover {
@@ -353,15 +282,14 @@
 }
 
 .message.sent .message-bubble {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-    color: white;
+
     border-radius: 18px 18px 6px 18px;
     border-color: transparent;
-    box-shadow: 0 4px 15px -3px var(--primary);
+    box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.35);
 }
 
 .message.sent .message-bubble:hover {
-    box-shadow: 0 6px 20px -3px var(--primary);
+    box-shadow: 0 6px 20px -3px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="light"] .message-bubble {
@@ -380,11 +308,6 @@
 
 .message.sent .message-meta {
     flex-direction: row-reverse;
-}
-
-.unread-count {
-    color: var(--warning);
-    font-weight: 600;
 }
 
 .message-file {
@@ -406,22 +329,12 @@
 
 /* [v4.34] Message action buttons (hover) */
 .message-actions {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    display: none;
-    flex-direction: row;
-    gap: 4px;
-    background: var(--bg-light);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 4px;
-    box-shadow: var(--shadow);
-    z-index: 10;
-}
 
-.message:hover .message-actions {
-    display: flex;
+    flex-direction: row;
+
+    border: 1px solid var(--border);
+
+    z-index: 10;
 }
 
 .message.sent .message-actions {
@@ -432,20 +345,17 @@
 .message-action-btn {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
+
     color: var(--text-muted);
-    cursor: pointer;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
-    font-size: 16px;
+
 }
 
 .message-action-btn:hover {
-    background: var(--primary-light);
+
     color: var(--primary);
     transform: scale(1.1);
 }
@@ -456,14 +366,13 @@
 
 .message-action-btn.delete-btn:hover {
     background: rgba(239, 68, 68, 0.1);
-    color: var(--danger);
+
 }
 
 .message-action-btn.edit-btn:hover {
     background: rgba(234, 179, 8, 0.1);
     color: var(--warning);
 }
-
 
 /* 날짜 구분선 */
 .date-divider {
@@ -497,7 +406,7 @@
 /* 채팅 입력 */
 .chat-input-container {
     padding: 16px 24px;
-    border-top: 1px solid var(--border);
+
 }
 
 .encryption-notice {
@@ -511,7 +420,7 @@
 
 .chat-input-wrapper {
     display: flex;
-    align-items: flex-end;
+
     gap: 12px;
     background: var(--bg-light);
     border-radius: var(--radius);
@@ -526,8 +435,7 @@
 
 .chat-input {
     flex: 1;
-    border: none;
-    background: transparent;
+
     color: var(--text);
     font-size: 15px;
     padding: 8px;
@@ -537,23 +445,18 @@
     font-family: inherit;
 }
 
-.chat-input:focus {
-    outline: none;
-}
-
 .send-btn {
     width: 40px;
     height: 40px;
     border-radius: 50%;
     border: none;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-    color: white;
+
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 4px 15px -3px var(--primary);
+
+    box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.35);
     position: relative;
     overflow: hidden;
 }
@@ -567,17 +470,8 @@
     transition: opacity 0.3s ease;
 }
 
-.send-btn:hover {
-    transform: scale(1.1) rotate(15deg);
-    box-shadow: 0 8px 25px -5px var(--primary);
-}
-
 .send-btn:hover::before {
     opacity: 1;
-}
-
-.send-btn:active {
-    transform: scale(0.95) rotate(0deg);
 }
 
 /* 이모지 피커 */
@@ -614,10 +508,6 @@
     border-radius: 4px;
 }
 
-.emoji-btn:hover {
-    background: var(--bg-light);
-}
-
 /* 빈 상태 */
 .empty-state {
     flex: 1;
@@ -628,13 +518,7 @@
     color: var(--text-muted);
 }
 
-.empty-state .empty-icon {
-    font-size: 64px;
-    margin-bottom: 16px;
-    opacity: 0.5;
-}
-
-.empty-state h3 {
+.empty-state h1 {
     font-size: 20px;
     margin-bottom: 8px;
 }
@@ -653,7 +537,7 @@
     z-index: 1000 !important;
 }
 
-.modal-overlay.active {
+.modal-overlay[open] {
     display: flex !important;
     opacity: 1 !important;
 }
@@ -666,7 +550,7 @@
     padding: 28px;
     width: 100%;
     max-width: 480px;
-    max-height: 85vh;
+
     overflow-y: auto;
     overflow-x: hidden;
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -708,11 +592,7 @@
     padding: 12px;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: background 0.2s;
-}
 
-.user-item:hover {
-    background: var(--bg-dark);
 }
 
 .user-item.selected {
@@ -810,33 +690,22 @@
 
 /* 버튼 스타일 */
 .btn-secondary {
-    background: var(--secondary);
-    color: var(--text);
+
     border: none;
     padding: 12px 24px;
     border-radius: var(--radius-sm);
     font-size: 15px;
     cursor: pointer;
     transition: all 0.2s;
-}
-
-.btn-secondary:hover {
-    background: var(--bg-light);
 }
 
 .btn-danger {
-    background: var(--danger);
-    color: white;
-    border: none;
+
     padding: 12px 24px;
     border-radius: var(--radius-sm);
     font-size: 15px;
     cursor: pointer;
     transition: all 0.2s;
-}
-
-.btn-danger:hover {
-    background: #DC2626;
 }
 
 /* 연결 상태 */

@@ -2,7 +2,7 @@ body {
     font-family: 'Segoe UI', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
     background: var(--bg-dark);
     color: var(--text);
-    height: 100vh;
+
     overflow: hidden;
     transition: background var(--transition-normal), color var(--transition-normal);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
@@ -12,7 +12,7 @@ body {
 
 /* 인증 화면 */
 .auth-container {
-    min-height: 100vh;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -65,7 +65,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: rgba(16, 185, 129, 0.15);
+
     color: var(--primary);
     padding: 8px 16px;
     border-radius: 20px;
@@ -98,7 +98,7 @@ body {
 .form-group input:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-light), 0 0 20px var(--primary-light);
+    box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .btn {
@@ -109,29 +109,15 @@ body {
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
-}
 
-.btn-primary {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-    color: white;
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
 }
 
 .btn-primary::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 50%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
 
-.btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 40px -10px var(--primary), 0 4px 12px var(--primary-light);
+    inset: 0;
+
+    opacity: 0;
+
 }
 
 .btn-primary:hover::before {
@@ -145,18 +131,12 @@ body {
 
 /* 버튼 로딩 상태 */
 .btn.loading {
-    pointer-events: none;
+
     opacity: 0.8;
 }
 
 .btn.loading::after {
-    content: '';
-    width: 18px;
-    height: 18px;
-    border: 2px solid transparent;
-    border-top-color: currentColor;
-    border-radius: 50%;
-    animation: btnSpin 0.8s linear infinite;
+
     margin-left: 8px;
     display: inline-block;
     vertical-align: middle;
@@ -203,16 +183,16 @@ body {
 }
 
 .step.active .step-circle {
-    background: var(--primary);
+
     border-color: var(--primary);
-    color: white;
+
     box-shadow: 0 0 0 4px var(--primary-light);
 }
 
 .step.completed .step-circle {
-    background: var(--primary);
+
     border-color: var(--primary);
-    color: white;
+
 }
 
 .step.completed .step-circle::after {

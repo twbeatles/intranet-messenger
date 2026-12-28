@@ -38,10 +38,6 @@ window.MessengerApp.features.messages = {
     updateInputState: window.updateInputState,
     initInputEnhancements: window.initInputEnhancements,
     cleanupLazyLoadObserver: window.cleanupLazyLoadObserver,
-    initMobileSwipeReply: window.initMobileSwipeReply,
-    initMobileSidebar: window.initMobileSidebar,
-    openMobileSidebar: window.openMobileSidebar,
-    closeMobileSidebar: window.closeMobileSidebar,
-    toggleMobileSidebar: window.toggleMobileSidebar
+    initMobileSwipeReply: window.initMobileSwipeReply
 };
 

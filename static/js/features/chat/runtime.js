@@ -23,7 +23,9 @@ function openLightbox(imageSrc) {
     if (currentImageIndex === -1) currentImageIndex = 0;
 
     lightboxImg.src = imageSrc;
-    lightbox.classList.add('active');
+    openModal(lightbox);
+    // Esc 등 브라우저가 닫은 경우에도 키 리스너를 해제한다.
+    lightbox.onclose = function () { document.removeEventListener('keydown', handleLightboxKeydown); };
     document.addEventListener('keydown', handleLightboxKeydown);
 
     // 배경 클릭 시 닫기
@@ -37,7 +39,7 @@ function openLightbox(imageSrc) {
  */
 function closeLightbox() {
     var lightbox = document.getElementById('lightbox');
-    if (lightbox) lightbox.classList.remove('active');
+    closeModal(lightbox);
     document.removeEventListener('keydown', handleLightboxKeydown);
 }
 
@@ -85,13 +87,13 @@ function openPollModal() {
     var pollAnonymous = $('pollAnonymous');
 
     if (!pollModal) return;
-    pollModal.classList.add('active');
+    openModal(pollModal);
 
     if (pollQuestion) pollQuestion.value = '';
     if (pollOptions) {
         pollOptions.innerHTML =
-            '<div class="poll-option-input"><input type="text" placeholder="옵션 1" maxlength="100"></div>' +
-            '<div class="poll-option-input"><input type="text" placeholder="옵션 2" maxlength="100"></div>';
+            '<div class="poll-option-input"><input type="text" placeholder="옵션 1" maxlength="100" aria-label="옵션 1"></div>' +
+            '<div class="poll-option-input"><input type="text" placeholder="옵션 2" maxlength="100" aria-label="옵션 2"></div>';
     }
     if (pollMultiple) pollMultiple.checked = false;
     if (pollAnonymous) pollAnonymous.checked = false;
@@ -140,7 +142,7 @@ async function createPoll() {
         });
         if (result.success) {
             showToast('투표가 생성되었습니다.', 'success');
-            $('pollModal').classList.remove('active');
+            closeModal('pollModal');
             if (typeof socket !== 'undefined' && socket && socket.connected) {
                 safeSocketEmit('poll_created', { room_id: currentRoom.id, poll_id: result.poll && result.poll.id, poll: result.poll });
             }
@@ -196,7 +198,7 @@ function updatePollDisplay(poll) {
  */
 async function closePoll(pollId) {
     if (!currentRoom) return;
-    if (!confirm('이 투표를 종료하시겠습니까?')) return;
+    if (!(await uiConfirm({ title: '투표 종료', message: '이 투표를 종료하시겠습니까?', confirmLabel: '투표 종료' }))) return;
 
     try {
         var result = await api('/api/polls/' + pollId + '/close', { method: 'POST' });
@@ -297,7 +299,7 @@ function createPollElement(poll) {
         var percent = totalVotes > 0 ? Math.round((opt.vote_count || 0) / totalVotes * 100) : 0;
         var isSelected = poll.my_votes && poll.my_votes.includes(opt.id);
         var selectedClass = isSelected ? ' selected' : '';
-        var clickHandler = isClosed ? '' : ' onclick="votePoll(' + poll.id + ', ' + opt.id + ')"';
+        var clickHandler = isClosed ? '' : ' onclick="votePoll(' + poll.id + ', ' + opt.id + ')" role="button" tabindex="0" data-kbd-click aria-pressed="' + !!isSelected + '"';
 
         return '<div class="poll-option' + selectedClass + '" data-option-id="' + opt.id + '"' + clickHandler + '>' +
             '<div class="poll-option-text">' + escapeHtml(opt.text || opt.option_text) + '</div>' +
@@ -341,7 +343,7 @@ async function openFilesModal() {
     if (!currentRoom) return;
     var filesModal = $('filesModal');
     if (!filesModal) return;
-    filesModal.classList.add('active');
+    openModal(filesModal);
     loadRoomFiles();
 }
 
@@ -396,7 +398,7 @@ function renderFileList(files) {
  */
 async function deleteFile(fileId) {
     if (!currentRoom) return;
-    if (!confirm('이 파일을 삭제하시겠습니까?')) return;
+    if (!(await uiConfirm({ title: '파일 삭제', message: '이 파일을 삭제하시겠습니까?', confirmLabel: '삭제', danger: true }))) return;
 
     try {
         var result = await api('/api/rooms/' + currentRoom.id + '/files/' + fileId, { method: 'DELETE' });
@@ -471,7 +473,7 @@ async function pinCurrentMessage(messageId, content) {
  */
 async function deletePin(pinId) {
     if (!currentRoom) return;
-    if (!confirm('이 공지를 삭제하시겠습니까?')) return;
+    if (!(await uiConfirm({ title: '공지 삭제', message: '이 공지를 삭제하시겠습니까?', confirmLabel: '삭제', danger: true }))) return;
 
     try {
         var result = await api('/api/rooms/' + currentRoom.id + '/pins/' + pinId, { method: 'DELETE' });
@@ -520,7 +522,7 @@ function updateAdminUI() {
  */
 async function openAdminModal() {
     if (!currentRoom || !isCurrentUserAdmin) return;
-    $('adminModal').classList.add('active');
+    openModal('adminModal');
     await loadAdminMemberList();
 }
 
@@ -592,11 +594,11 @@ function openChatSearch() {
         chatSearch.id = 'chatSearch';
         chatSearch.className = 'chat-search-bar';
         chatSearch.innerHTML =
-            '<input type="text" id="chatSearchInput" placeholder="대화 내 검색...">' +
-            '<span id="chatSearchCount" class="chat-search-count"></span>' +
-            '<button class="icon-btn" onclick="chatSearchPrev()">↑</button>' +
-            '<button class="icon-btn" onclick="chatSearchNext()">↓</button>' +
-            '<button class="icon-btn" onclick="closeChatSearch()">✕</button>';
+            '<input type="search" id="chatSearchInput" placeholder="대화 내 검색" aria-label="대화 내 검색">' +
+            '<span id="chatSearchCount" class="chat-search-count" role="status"></span>' +
+            '<button type="button" class="icon-btn" onclick="chatSearchPrev()" aria-label="이전 결과">↑</button>' +
+            '<button type="button" class="icon-btn" onclick="chatSearchNext()" aria-label="다음 결과">↓</button>' +
+            '<button type="button" class="icon-btn" onclick="closeChatSearch()" aria-label="검색 닫기">✕</button>';
         container.after(chatSearch);
 
         // 입력 이벤트
@@ -604,7 +606,7 @@ function openChatSearch() {
         if (input) {
             input.oninput = debounce(doChatSearch, 300);
             input.onkeydown = function (e) {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
                     e.preventDefault();
                     if (e.shiftKey) chatSearchPrev();
                     else chatSearchNext();
@@ -729,7 +731,7 @@ var advSearchLastParams = null;
 function openAdvancedSearch() {
     var advSearchModal = $('advancedSearchModal');
     if (!advSearchModal) return;
-    advSearchModal.classList.add('active');
+    openModal(advSearchModal);
 
     var advSearchQuery = $('advSearchQuery');
     var advSearchDateFrom = $('advSearchDateFrom');
@@ -853,7 +855,7 @@ function renderAdvancedSearchResults(results, append) {
  * 검색 결과 메시지로 이동
  */
 async function goToMessage(roomId, messageId) {
-    $('advancedSearchModal').classList.remove('active');
+    closeModal('advancedSearchModal');
 
     // 해당 방으로 이동
     if (typeof rooms !== 'undefined') {
@@ -986,7 +988,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             var div = document.createElement('div');
             div.className = 'poll-option-input';
-            div.innerHTML = '<input type="text" placeholder="옵션 ' + (count + 1) + '" maxlength="100">';
+            div.innerHTML = '<input type="text" placeholder="옵션 ' + (count + 1) + '" maxlength="100" aria-label="옵션 ' + (count + 1) + '">';
             container.appendChild(div);
         });
     }

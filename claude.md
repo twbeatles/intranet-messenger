@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Project: `intranet-messenger`
-Last updated: 2026-06-25
+Last updated: 2026-12-27
 
 ## Read First
 
@@ -36,6 +36,13 @@ Last updated: 2026-06-25
   - `static/js/bootstrap/`
 - Root files like `static/js/rooms.js` and `static/js/messages.js` are compatibility exports and should stay thin.
 - The script load order is defined in `templates/partials/scripts.html`.
+- Modals are native `<dialog>` elements opened/closed with `openModal`/`closeModal` (`static/js/runtime/dialogs.js`). Use `uiConfirm`/`uiPrompt`, never `alert`/`confirm`/`prompt`.
+- Clickable non-button elements need `role="button" tabindex="0" data-kbd-click`; custom Enter handlers must skip IME composition (`isComposing` / `keyCode 229`).
+- CSS is linked file by file in `templates/index.html` (no `@import`); link order is cascade order. Add new files to `STATIC_ASSETS` in `static/sw.js` too. `static/css/ui.css` loads last. Put white text only on `--primary-fill`.
+- Mobile room list is `.sidebar` + `.active` (rules live in `static/css/responsive.css`).
+- Room list order: pinned first, then the per-user manual order in `localStorage` (`roomOrder:<userId>`), otherwise server order.
+- Product and visual references: `PRODUCT.md`, `DESIGN.md`.
+- Do not describe messaging as E2E in UI copy. UI/UX backlog: `docs/UI_UX_AUDIT_AND_PLAN.md`.
 
 ## Backend Structure Notes
 

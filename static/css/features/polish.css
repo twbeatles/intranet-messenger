@@ -1,0 +1,1741 @@
+/* v5 시각 보정 레이어 (앞 파일의 규칙을 덮어쓴다). templates/index.html 의 <link> 순서가 곧 적용 순서다. */
+
+/* Animated gradient background */
+.auth-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, var(--primary-light), transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(99, 102, 241, 0.08), transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(244, 63, 94, 0.05), transparent 60%);
+    animation: authBgFloat 20s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes authBgFloat {
+
+    0%,
+    100% {
+        opacity: 0.6;
+        transform: scale(1) rotate(0deg);
+    }
+
+    33% {
+        opacity: 0.8;
+        transform: scale(1.05) rotate(1deg);
+    }
+
+    66% {
+        opacity: 0.7;
+        transform: scale(1.02) rotate(-1deg);
+    }
+}
+
+/* Staggered form field animations */
+.auth-box .form-group {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: formFieldAppear 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.auth-box .form-group:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.auth-box .form-group:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.auth-box .form-group:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.auth-box .form-group:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+@keyframes formFieldAppear {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Enhanced input focus with glow */
+.auth-box .form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-light),
+        0 0 30px -5px var(--primary),
+        inset 0 1px 2px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+}
+
+/* Auth button enhanced hover */
+.auth-box .btn-primary {
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-box .btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.auth-box .btn-primary:hover::after {
+    left: 100%;
+}
+
+/* Encryption badge pulse */
+.encryption-badge {
+    animation: badgePulse 3s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+
+    0%,
+    100% {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    50% {
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+    }
+}
+
+/* [v4.30] 성능 최적화: 필요한 속성만 전환 */
+
+.room-item:hover {
+
+    border-color: rgba(16, 185, 129, 0.2);
+
+}
+
+.room-item.active {
+
+    box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.35);
+}
+
+/* Online user pulse ring */
+.online-user {
+    position: relative;
+}
+
+.online-user::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--success);
+    opacity: 0;
+    animation: onlineRingPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes onlineRingPulse {
+
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.6;
+        transform: scale(1.15);
+    }
+}
+
+/* Search box enhanced focus */
+.search-box input {
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.search-box input:focus {
+
+    transform: scale(1.01);
+}
+
+/* Icon button enhanced interactions */
+.user-actions .icon-btn {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.user-actions .icon-btn:hover {
+    transform: scale(1.15) translateY(-2px);
+    box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.35);
+}
+
+.user-actions .icon-btn:active {
+    transform: scale(0.9);
+}
+
+/* Sent message with extra polish */
+.message.sent {
+    animation: messageSentSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes messageSentSlide {
+    from {
+        opacity: 0;
+        transform: translateY(20px) translateX(20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) translateX(0) scale(1);
+    }
+}
+
+/* Message bubble hover enhancement */
+.message-bubble {
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message:hover .message-bubble {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.message.sent:hover .message-bubble {
+    box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.35);
+}
+
+/* Message actions fade-in */
+.message-actions {
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: all 0.2s ease;
+}
+
+.message:hover .message-actions {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Enhanced scroll to bottom button */
+.scroll-to-bottom-btn {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.scroll-to-bottom-btn:hover {
+    transform: scale(1.15);
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
+}
+
+.scroll-to-bottom-btn:not(.hidden) {
+    animation: scrollBtnIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes scrollBtnIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Enhanced typing indicator */
+.typing-indicator {
+    animation: typingAppear 0.3s ease;
+}
+
+@keyframes typingAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Spring-based modal animation */
+.modal-overlay[open] .modal {
+    animation: modalEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Enhanced modal backdrop */
+.modal-overlay {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+}
+
+/* Modal tab transitions */
+.modal-tab {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-tab::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: all 0.25s ease;
+    transform: translateX(-50%);
+}
+
+.modal-tab:hover::before {
+    width: 50%;
+}
+
+.modal-tab.active::before {
+    width: 100%;
+}
+
+/* Tab content transition */
+.tab-content {
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.25s ease;
+}
+
+.tab-content.active {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Settings color option enhanced */
+.color-option {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.color-option:hover {
+    transform: scale(1.2) translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.color-option.active {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 3px var(--text), 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Enhanced button shimmer effect */
+.btn-primary {
+
+    isolation: isolate;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.15) 50%,
+            transparent 100%);
+    transition: left 0.6s ease;
+    z-index: 1;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+/* Shadow transitions for interactive elements */
+.room-item,
+.user-item,
+.message-bubble,
+.modal {
+    transition-property: transform, box-shadow, background, border-color;
+    transition-duration: 0.25s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Enhanced focus states for accessibility */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+
+    box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+/* Smooth selection color */
+
+::-moz-selection {
+    background: var(--primary);
+    color: white;
+}
+
+/* Send button enhanced */
+
+.send-btn:hover {
+
+    box-shadow: 0 8px 30px -5px rgba(0, 0, 0, 0.35);
+}
+
+.send-btn:active {
+    transform: scale(0.9) rotate(0deg);
+}
+
+/* Chat header actions hover */
+.chat-header-actions .icon-btn {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chat-header-actions .icon-btn:hover {
+    transform: scale(1.12);
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* Emoji picker animation */
+.emoji-picker {
+    animation: emojiPickerAppear 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes emojiPickerAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Form validation visual feedback */
+.form-group input:valid:not(:placeholder-shown) {
+    border-color: var(--success);
+}
+
+/* Loading state improvements */
+.btn.loading {
+    pointer-events: none;
+    position: relative;
+}
+
+.btn.loading::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: buttonSpin 0.7s linear infinite;
+}
+
+@keyframes buttonSpin {
+    to {
+        transform: translateY(-50%) rotate(360deg);
+    }
+}
+
+/* Toast notification enhanced entrance */
+.toast {
+    animation: toastEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastEnter {
+    0% {
+        opacity: 0;
+        transform: translateX(100%) scale(0.8);
+    }
+
+    60% {
+        transform: translateX(-10px) scale(1.02);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+/* Mobile sidebar animation */
+@media (max-width: 768px) {
+
+}
+
+/* Lightbox enhanced transitions */
+.lightbox {
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.lightbox[open] .lightbox-content {
+    animation: lightboxZoom 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lightboxZoom {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Poll option hover enhancement */
+.poll-option {
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poll-option:hover {
+    transform: translateX(4px);
+    border-color: var(--primary);
+    box-shadow: -4px 0 0 var(--primary);
+}
+
+/* File item hover */
+.file-item {
+    transition: all 0.25s ease;
+}
+
+.file-item:hover {
+    background: var(--bg-light);
+    transform: translateX(4px);
+}
+
+/* ============================================
+   [v4.23] 설정 메뉴 드롭다운 위치 개선
+   ============================================ */
+#roomSettingsMenu {
+    position: fixed;
+    top: auto;
+    right: 20px;
+    margin-top: 8px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+    z-index: 2000;
+}
+
+/* 드롭다운 구분선 스타일 */
+.dropdown-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 0;
+}
+
+/* ============================================
+   [v4.23] 답장 메시지 UI 개선
+   ============================================ */
+
+.message-reply:hover {
+
+    transform: translateX(2px);
+}
+
+/* 답장 미리보기 (입력창 위) */
+.reply-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-light);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+
+.reply-preview-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* ============================================
+   [v4.23] 리액션 UI
+   ============================================ */
+.message-reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.reaction-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 13px;
+    cursor: pointer;
+
+}
+
+.reaction-badge:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.reaction-badge.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
+
+.reaction-count {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 리액션 선택 버튼 */
+.add-reaction-btn {
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+
+.add-reaction-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* [v4.21] 오래된 메시지 로더 */
+.older-messages-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.older-messages-loader.loading {
+    opacity: 1;
+}
+
+.older-messages-loader .loader-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 향상된 대화방 목록 애니메이션 */
+.room-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, background-color;
+}
+
+.room-item:hover {
+    transform: translateX(6px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    background: rgba(30, 41, 59, 0.7);
+}
+
+.room-item.active {
+    transform: scale(1.02);
+}
+
+/* 메시지 전송 애니메이션 */
+@keyframes messageSend {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.9);
+    }
+
+    60% {
+        transform: translateY(-5px) scale(1.02);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.message {
+    animation: messageSend 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.message:not(.mine):hover .message-content {
+    transform: translateX(4px);
+}
+
+/* ============================================
+   [v4.30] 스켈레톤 로딩
+   ============================================ */
+.skeleton {
+    background: linear-gradient(90deg,
+            var(--bg-light) 25%,
+            rgba(255, 255, 255, 0.1) 50%,
+            var(--bg-light) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-message {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.skeleton-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.skeleton-content {
+    flex: 1;
+}
+
+.skeleton-line {
+    height: 14px;
+    margin-bottom: 8px;
+}
+
+.skeleton-line:first-child {
+    width: 120px;
+}
+
+.skeleton-line:last-child {
+    width: 80%;
+}
+
+/* ============================================
+   [v4.30] 모달 애니메이션
+   ============================================ */
+.modal-overlay {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay[open] {
+    opacity: 1;
+}
+
+.modal-overlay .modal {
+    transform: scale(0.9) translateY(30px);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay[open] .modal {
+    transform: scale(1) translateY(0);
+}
+
+/* 모달 뒷배경 블러 */
+.modal-overlay[open] {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* ============================================
+   [v4.30] 빈 상태 UX 개선
+   ============================================ */
+.empty-state-enhanced {
+    position: relative;
+    overflow: hidden;
+}
+
+.empty-state-enhanced::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.empty-illustration {
+    font-size: 100px;
+    margin-bottom: 24px;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 10px 20px rgba(16, 185, 129, 0.3));
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    25% {
+        transform: translateY(-10px) rotate(2deg);
+    }
+
+    75% {
+        transform: translateY(-5px) rotate(-2deg);
+    }
+}
+
+.empty-state-enhanced h1 {
+    font-size: 24px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.empty-state-enhanced p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.empty-actions .btn {
+    padding: 14px 28px;
+    font-size: 15px;
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.35);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.empty-actions .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.35);
+}
+
+/* ============================================
+   [v4.30] 입력창 UX 개선
+   ============================================ */
+.chat-input-wrapper {
+    transition: all 0.3s ease;
+
+}
+
+.chat-input::placeholder {
+    transition: all 0.3s ease;
+}
+
+.chat-input:focus::placeholder {
+    opacity: 0.5;
+    transform: translateX(10px);
+}
+
+/* 전송 버튼 상태 */
+.send-btn {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.send-btn:disabled {
+    opacity: 0.5;
+    transform: scale(0.9);
+    cursor: not-allowed;
+}
+
+.send-btn.has-content {
+    animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.35);
+    }
+
+    50% {
+        box-shadow: 0 6px 25px -3px rgba(0, 0, 0, 0.35);
+    }
+}
+
+/* ============================================
+   [v4.30] 버튼 리플 효과
+   ============================================ */
+.btn-primary,
+.icon-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::after,
+.icon-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease, height 0.4s ease;
+}
+
+.btn-primary:active::after,
+.icon-btn:active::after {
+    width: 200px;
+    height: 200px;
+}
+
+/* ============================================
+   [v4.30] 향상된 토스트 애니메이션
+   ============================================ */
+
+@keyframes toastSlideOut {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* ============================================
+   [v4.30] 접근성 개선 - 포커스 링
+   ============================================ */
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* 고대비 모드 */
+@media (prefers-contrast: high) {
+    .message-content {
+        border: 2px solid var(--text);
+    }
+
+    .btn {
+        border: 2px solid currentColor;
+    }
+}
+
+/* 줄어든 모션 설정 */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ============================================
+   [v4.30] 대화방 읽지 않음 카운트 애니메이션
+   ============================================ */
+.unread-badge {
+    animation: badgePop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================
+   [v4.30] 스크롤바 스타일링
+   ============================================ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* ============================================
+   [v4.30] 연결 상태 개선
+   ============================================ */
+.connection-status {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.connection-status.visible {
+    transform: translateX(0);
+}
+
+.connection-status:not(.visible) {
+    transform: translateX(120%);
+}
+
+.connection-status.connected .status-dot {
+    animation: statusPulse 2s ease infinite;
+}
+
+@keyframes statusPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+    }
+}
+
+/* ============================================
+   [v4.31] 투표 마감시간 스타일
+   ============================================ */
+.poll-deadline {
+    font-size: 12px;
+    color: var(--warning);
+    background: rgba(245, 158, 11, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+}
+
+.poll-deadline.expired {
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+[data-theme="light"] .poll-deadline {
+    background: rgba(245, 158, 11, 0.15);
+}
+
+[data-theme="light"] .poll-deadline.expired {
+    background: rgba(239, 68, 68, 0.15);
+}
+
+/* ============================================
+   [v4.32] 검색 페이지네이션 스타일
+   ============================================ */
+.load-more-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.load-more-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* ============================================
+   [v4.32] 접근성 개선 (Focus States)
+   ============================================ */
+.search-result-item:focus-visible,
+.reaction-picker-btn:focus-visible,
+.btn:focus-visible,
+.icon-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* 키보드 포커스시 스타일 */
+.search-result-item:focus {
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+}
+
+/* ============================================
+   [v4.33] UI/UX 개선 - 패스워드 강도 표시기
+   ============================================ */
+.password-strength {
+    margin-top: 8px;
+    transition: all 0.3s ease;
+}
+
+.strength-bar-container {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.strength-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: all 0.3s ease;
+}
+
+.strength-bar.active {
+    background: var(--danger);
+}
+
+.password-strength.weak .strength-bar.active {
+    background: var(--danger);
+}
+
+.password-strength.medium .strength-bar.active {
+    background: var(--warning);
+}
+
+.password-strength.strong .strength-bar.active {
+    background: var(--success);
+}
+
+.password-strength.very-strong .strength-bar.active {
+    background: #10B981;
+}
+
+.strength-label {
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.password-strength.weak .strength-label {
+    color: var(--danger);
+}
+
+.password-strength.medium .strength-label {
+    color: var(--warning);
+}
+
+.password-strength.strong .strength-label {
+    color: var(--success);
+}
+
+.password-strength.very-strong .strength-label {
+    color: #10B981;
+}
+
+/* ============================================
+   [v4.33] 향상된 입력 필드 유효성 표시
+   ============================================ */
+.form-group input.input-valid {
+    border-color: var(--success);
+    background: rgba(34, 197, 94, 0.05);
+}
+
+.form-group input.input-valid:focus {
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15), 0 0 20px rgba(34, 197, 94, 0.1);
+}
+
+.form-group input.input-error {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.05);
+    animation: inputShake 0.4s ease;
+}
+
+.form-group input.input-error:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15), 0 0 20px rgba(239, 68, 68, 0.1);
+}
+
+.input-feedback {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    margin-top: 6px;
+    transition: all 0.3s ease;
+}
+
+.input-feedback.success {
+    color: var(--success);
+}
+
+.input-feedback.error {
+    color: var(--danger);
+}
+
+.input-feedback-icon {
+    font-size: 14px;
+}
+
+/* ============================================
+   [v4.33] 사이드바 온라인 섹션 접기/펴기
+   ============================================ */
+.online-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 8px 0;
+    user-select: none;
+}
+
+.online-section-header:hover {
+    color: var(--primary);
+}
+
+.online-section-toggle {
+    font-size: 14px;
+    transition: transform 0.3s ease;
+}
+
+.online-section.collapsed .online-section-toggle {
+    transform: rotate(-90deg);
+}
+
+.online-section.collapsed .online-users-list {
+    display: none;
+}
+
+/* ============================================
+   [v4.33] 대화방 컨텍스트 메뉴
+   ============================================ */
+.room-context-menu {
+    position: fixed;
+    background: var(--bg-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 0;
+    min-width: 180px;
+    z-index: 2000;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    animation: contextMenuAppear 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes contextMenuAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.room-context-menu .context-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    transition: all 0.15s ease;
+    color: var(--text);
+}
+
+.room-context-menu .context-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.room-context-menu .context-item.danger:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.room-context-menu .context-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 6px 0;
+}
+
+/* ============================================
+   [v4.33] 연속 메시지 그룹화
+   ============================================ */
+.message.grouped {
+    margin-bottom: 2px;
+}
+
+.message.grouped .message-avatar {
+    visibility: hidden;
+}
+
+.message.grouped .message-sender {
+    display: none;
+}
+
+.message.first-in-group {
+    margin-top: 12px;
+}
+
+.message.last-in-group {
+    margin-bottom: 12px;
+}
+
+.message.grouped .message-bubble {
+    border-radius: 18px;
+}
+
+.message.grouped:not(.sent) .message-bubble {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.message.sent.grouped .message-bubble {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+/* ============================================
+   [v4.33] 모바일 하단 네비게이션
+   ============================================ */
+@media (max-width: 768px) {
+
+    /* 터치 타겟 최적화 */
+    .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .room-item {
+        padding: 14px 16px;
+    }
+
+    /* 모바일 채팅 입력창 위치 조정 */
+    .chat-input-container {
+        margin-bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+
+    /* [v4.34] 모바일 메시지 스와이프 답장 */
+    .message {
+        position: relative;
+        transition: transform 0.2s ease-out;
+    }
+
+    .message.swiping {
+        transition: none;
+    }
+
+    .message .swipe-reply-indicator {
+        position: absolute;
+        left: -50px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        font-size: 18px;
+        color: white;
+    }
+
+    .message.swiping .swipe-reply-indicator {
+        opacity: 1;
+    }
+
+    .message.sent .swipe-reply-indicator {
+        left: auto;
+        right: -50px;
+    }
+
+    /* [v4.34] 모바일 이모지 피커 개선 */
+    .emoji-picker {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        width: 100%;
+        max-height: 50vh;
+        border-radius: 16px 16px 0 0;
+        padding: 16px;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .emoji-picker .emoji-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    /* 모바일 헤더 메뉴 버튼 */
+    .mobile-menu-btn {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    /* 모바일 채팅 영역 */
+    .chat-area {
+        width: 100%;
+    }
+
+    .messages-container {
+        padding: 16px;
+    }
+
+    /* 모바일 검색 결과 최적화 */
+    .search-results {
+        max-height: 60vh;
+    }
+}
+
+/* ============================================
+   [v4.33] 접근성 ARIA 강화
+   ============================================ */
+[role="dialog"] {
+    position: relative;
+}
+
+[aria-busy="true"] {
+    cursor: wait;
+}
+
+[aria-disabled="true"] {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* 스크린 리더 전용 텍스트 */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 포커스 스킵 링크 */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--primary);
+    color: white;
+    padding: 8px 16px;
+    z-index: 10000;
+    transition: top 0.3s ease;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+/* 타이핑 중 아바타 펄스 효과 */
+.online-user.typing {
+    animation: typingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes typingPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+        transform: scale(1);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+        transform: scale(1.05);
+    }
+}
+
+/* 메시지 전송 성공 체크마크 애니메이션 */
+
+.message-read-indicator .read-icon {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.message-read-indicator.all-read .read-icon {
+    color: var(--primary);
+    animation: readCheck 0.4s ease-out;
+}
+
+@keyframes readCheck {
+    0% {
+        transform: scale(0.5);
+    }
+
+    50% {
+        transform: scale(1.3);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* 대화방 입장/퇴장 알림 애니메이션 */
+.message.system.room-event {
+    animation: systemMessageIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes systemMessageIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 리액션 추가 시 팝 애니메이션 */
+.reaction-badge {
+    transition: transform 0.15s ease;
+}
+
+.reaction-badge:hover {
+    transform: scale(1.15);
+}
+
+/* 새 메시지 알림 뱃지 애니메이션 */
+.unread-badge.new {
+    animation: badgePop 0.3s ease-out;
+}
+
+@keyframes badgePop {
+    0% {
+        transform: scale(0.5);
+    }
+
+    70% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* 입력창 포커스 효과 */
+.chat-input-wrapper:focus-within {
+
+    transition: box-shadow 0.2s ease;
+}
+
+/* 드래그 앤 드롭 오버레이 애니메이션 */
+.drop-overlay {
+    background: rgba(16, 185, 129, 0.9);
+    backdrop-filter: blur(4px);
+    transition: opacity 0.2s ease;
+}
+
+.drop-overlay.active {
+    animation: dropGlow 1s ease-in-out infinite alternate;
+}
+
+@keyframes dropGlow {
+    0% {
+        box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.1);
+    }
+
+    100% {
+        box-shadow: inset 0 0 50px rgba(255, 255, 255, 0.2);
+    }
+}
+
+/* [v4.34] 모션 감소 모드 지원 */
+@media (prefers-reduced-motion: reduce) {
+
+    .online-user.typing,
+.message-read-indicator.all-read .read-icon,
+.message.system.room-event,
+.unread-badge.new,
+.drop-overlay.active {
+        animation: none;
+    }
+
+    .reaction-badge:hover {
+        transform: none;
+    }
+}
+
+/* ============================================
+   [v4.35] 메시지 답장 스타일
+   ============================================ */
+.message-reply {
+    background: rgba(0, 0, 0, 0.15);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.message-reply:hover {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.message.sent .message-reply {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.message.sent .message-reply:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.reply-indicator {
+    color: var(--primary);
+    font-weight: 500;
+    margin-bottom: 4px;
+    font-size: 12px;
+}
+
+.message.sent .reply-indicator {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.reply-text {
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.message.sent .reply-text {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.reply-text.deleted-reply {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* 라이트 모드 */
+[data-theme="light"] .message-reply {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .message-reply:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* 답장 미리보기 (입력창 위) */
+#replyPreview {
+    background: var(--bg-light);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+#replyPreview.hidden {
+    display: none;
+}
+
+.reply-preview {
+    flex: 1;
+}
+
+.reply-preview-sender {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--primary);
+    margin-bottom: 2px;
+}
+
+.reply-preview-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+.reply-preview-close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 16px;
+    transition: color 0.2s ease;
+}
+
+.reply-preview-close:hover {
+    color: var(--danger);
+}

@@ -1,7 +1,7 @@
 # GEMINI.md
 
 Project: `intranet-messenger`
-Last updated: 2026-06-25
+Last updated: 2026-12-27
 
 ## Session Bootstrap
 
@@ -54,6 +54,9 @@ Read these files before changing code:
 - `npm run typecheck:js` runs `checkJs`-style validation for the shared frontend bridge/state files.
 - Vendor/minified assets are excluded.
 - Experimental ES module files are not part of the `checkJs` pass unless that scope is intentionally expanded.
+- CSS is linked in cascade order from `templates/index.html` (no `@import`); keep `static/sw.js` `STATIC_ASSETS` in step. See `DESIGN.md`.
+- Modals are native `<dialog>` (`openModal`/`closeModal`, `uiConfirm`/`uiPrompt` in `static/js/runtime/dialogs.js`); no `alert`/`confirm`/`prompt`.
+- Keep keyboard operability, IME-safe Enter, and non-E2E wording. See `docs/UI_UX_AUDIT_AND_PLAN.md`.
 
 ## Change Routine
 

@@ -51,3 +51,5 @@ Verification:
 
 - `feature_risk_review_2026-04-16.md` has been retired and removed.
 - `README.md`, `claude.md`, and `gemini.md` now point to this document as the current implementation-risk follow-up.
+- 2026-12-27 UI/UX 정비: `docs/UI_UX_AUDIT_AND_PLAN.md` 참고. 보안 계약 변경 없음. `messenger.spec`은 `static`/`templates` 전체를 포장하므로 새 파일(`dialogs.js`, `ui.css`, `icons.html`)에 대한 변경이 필요 없다.
+- 2026-12-27 UI/UX 2차: CSS `<link>` 분리, `static/js/experimental/` 삭제, 대화방 메뉴/정렬 연결, 헤더 나가기 버튼 수정, 라이브 E2E 복구. 새 런타임 모듈은 없고 `messenger.spec` 변경도 필요 없다.

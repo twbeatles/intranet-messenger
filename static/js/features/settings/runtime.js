@@ -45,6 +45,9 @@ function applyTheme() {
     document.documentElement.setAttribute('data-theme', effectiveMode);
     document.documentElement.setAttribute('data-color', themeSettings.color);
     document.documentElement.setAttribute('data-chat-bg', themeSettings.chatBg);
+
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', effectiveMode === 'light' ? '#f1f5f9' : '#0f172a');
 }
 
 /**
@@ -61,16 +64,19 @@ function updateSettingsUI() {
     // 테마 모드 버튼 활성화
     document.querySelectorAll('.theme-toggle-btn').forEach(function (btn) {
         btn.classList.toggle('active', btn.dataset.theme === themeSettings.mode);
+        btn.setAttribute('aria-pressed', String(btn.dataset.theme === themeSettings.mode));
     });
 
     // 색상 옵션 활성화
     document.querySelectorAll('.color-option').forEach(function (option) {
         option.classList.toggle('active', option.dataset.color === themeSettings.color);
+        option.setAttribute('aria-pressed', String(option.dataset.color === themeSettings.color));
     });
 
     // 배경 옵션 활성화
     document.querySelectorAll('.bg-option').forEach(function (option) {
         option.classList.toggle('active', option.dataset.bg === themeSettings.chatBg);
+        option.setAttribute('aria-pressed', String(option.dataset.bg === themeSettings.chatBg));
     });
 }
 
@@ -80,7 +86,7 @@ function updateSettingsUI() {
 function openSettingsModal() {
     var modal = document.getElementById('settingsModal');
     if (modal) {
-        modal.classList.add('active');
+        openModal(modal);
         updateSettingsUI();
     }
 }
@@ -90,7 +96,7 @@ function openSettingsModal() {
  */
 function closeSettingsModal() {
     var modal = document.getElementById('settingsModal');
-    if (modal) modal.classList.remove('active');
+    closeModal(modal);
 }
 
 /**

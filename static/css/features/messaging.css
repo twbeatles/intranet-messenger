@@ -1,0 +1,495 @@
+/* 업로드, 답장, 멘션, 라이트박스, 이모지 반응, 메시지 액션. templates/index.html 의 <link> 순서가 곧 적용 순서다. */
+
+/* ============================================================================
+   토스트 알림 시스템
+   ============================================================================ */
+.toast-container {
+
+    pointer-events: none;
+}
+
+.toast {
+
+    pointer-events: auto;
+
+    max-width: 400px;
+}
+
+.toast-message {
+    flex: 1;
+
+}
+
+.toast-close {
+
+    opacity: 0.6;
+
+}
+
+.toast-close:hover {
+    opacity: 1;
+}
+
+/* 스켈레톤 로딩 */
+
+.skeleton-message {
+    height: 60px;
+
+    max-width: 70%;
+}
+
+/* ============================================================================
+   드래그앤드롭 파일 업로드
+   ============================================================================ */
+.drop-zone {
+    position: relative;
+}
+
+.drop-overlay {
+    position: absolute;
+    inset: 0;
+
+    border: 3px dashed var(--primary);
+    border-radius: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.drop-overlay.active {
+    display: flex;
+}
+
+.drop-overlay-content {
+    text-align: center;
+    color: var(--primary);
+}
+
+.drop-overlay-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.drop-overlay-text {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* ============================================================================
+   메시지 답장 (Reply)
+   ============================================================================ */
+.reply-preview {
+
+    gap: 12px;
+
+}
+
+.reply-preview-content {
+
+    overflow: hidden;
+}
+
+.reply-preview-close {
+
+    border-radius: 4px;
+}
+
+.reply-preview-close:hover {
+    background: var(--bg-light);
+
+}
+
+/* 메시지 액션 버튼 */
+.message-actions {
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    display: none;
+    gap: 4px;
+    background: var(--bg-light);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: var(--shadow);
+}
+
+.message:hover .message-actions {
+    display: flex;
+}
+
+.message-action-btn {
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 14px;
+    opacity: 0.7;
+    transition: all 0.2s;
+}
+
+.message-action-btn:hover {
+    background: var(--bg-darker);
+    opacity: 1;
+}
+
+.message {
+    position: relative;
+}
+
+/* ============================================================================
+   @멘션 스타일
+   ============================================================================ */
+.mention {
+    color: #E9E9EB;
+    background: rgba(16, 185, 129, 0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* 라이트 모드에서 멘션 */
+[data-theme="light"] .mention {
+    color: #E9E9EB;
+    background: rgba(16, 185, 129, 0.25);
+}
+
+.mention:hover {
+    background: rgba(16, 185, 129, 0.35);
+}
+
+.mention-autocomplete {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--bg-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    z-index: 1000;
+    margin-bottom: 4px;
+}
+
+.mention-autocomplete.hidden {
+    display: none;
+}
+
+.mention-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.mention-item:hover,
+.mention-item.selected {
+    background: var(--bg-darker);
+}
+
+.mention-item-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+}
+
+.mention-item-name {
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* ============================================================================
+   이미지 라이트박스
+   ============================================================================ */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+
+}
+
+.lightbox[open] {
+    opacity: 1;
+    visibility: visible;
+}
+
+.lightbox-content {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    font-size: 32px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.lightbox-nav:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-prev {
+    left: 20px;
+}
+
+.lightbox-next {
+    right: 20px;
+}
+
+/* ============================================================================
+   이모지 반응
+   ============================================================================ */
+
+.reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: var(--bg-darker);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.reaction:hover {
+    background: var(--bg-light);
+    border-color: var(--primary);
+}
+
+.reaction.active {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: var(--primary);
+}
+
+.add-reaction-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+
+    opacity: 0.6;
+
+}
+
+.add-reaction-btn:hover {
+    opacity: 1;
+    border-style: solid;
+
+}
+
+/* ============================================================================
+   프로필 이미지 버튼
+   ============================================================================ */
+.profile-image-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.profile-image-buttons .btn {
+    flex: 1;
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+.btn-danger {
+
+    border: none;
+}
+
+/* ============================================================================
+   도움말 스타일
+   ============================================================================ */
+.help-content {
+    padding: 8px 0;
+}
+
+.help-section {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.help-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.help-section h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: var(--primary);
+}
+
+.help-section p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.help-section ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.help-section li {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+.help-section code {
+    background: var(--bg-darker);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: var(--primary);
+}
+
+/* ============================================================================
+   답장 메시지 표시
+   ============================================================================ */
+
+.reply-text {
+    font-size: 13px;
+
+}
+
+/* 메시지 하이라이트 효과 (답장 클릭 시) */
+.message.highlight {
+    animation: highlightPulse 2s ease-out;
+}
+
+/* ============================================================================
+   스크롤 하단 버튼
+   ============================================================================ */
+.scroll-to-bottom-btn {
+
+    bottom: 180px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+
+    z-index: 100;
+}
+
+.scroll-to-bottom-btn:hover {
+
+    background: var(--primary-hover);
+}
+
+.scroll-to-bottom-btn.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+/* ============================================================================
+   메시지 수정/삭제 버튼
+   ============================================================================ */
+.message-action-btn.edit-btn,
+.message-action-btn.delete-btn {
+    font-size: 12px;
+}
+
+.message-action-btn.delete-btn:hover {
+    color: #EF4444;
+}
+
+/* ============================================================================
+   읽지 않은 메시지 구분선
+   ============================================================================ */
+.unread-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0;
+    gap: 12px;
+}
+
+.unread-divider::before,
+.unread-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #EF4444, transparent);
+}
+
+.unread-divider span {
+    color: #EF4444;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--bg-dark);
+    padding: 4px 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+/* ============================================================================
+   수정된 메시지 표시
+   ============================================================================ */
+.edited-indicator {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.8;
+}

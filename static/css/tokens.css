@@ -8,6 +8,8 @@
     --primary: #10B981;
     --primary-hover: #059669;
     --primary-light: rgba(16, 185, 129, 0.1);
+    --primary-fill: #047857;
+    --primary-fill-hover: #065f46;
 
     /* 다크 테마 배경/텍스트 */
     --secondary: #2D2F3A;
@@ -52,60 +54,80 @@
    색상 프리셋
    ============================================ */
 [data-color="emerald"] {
+    --primary-fill: #047857;
+    --primary-fill-hover: #065f46;
     --primary: #10B981;
     --primary-hover: #059669;
     --primary-light: rgba(16, 185, 129, 0.1);
 }
 
 [data-color="ocean"] {
+    --primary-fill: #1d4ed8;
+    --primary-fill-hover: #1e40af;
     --primary: #3B82F6;
     --primary-hover: #2563EB;
     --primary-light: rgba(59, 130, 246, 0.1);
 }
 
 [data-color="purple"] {
+    --primary-fill: #6d28d9;
+    --primary-fill-hover: #5b21b6;
     --primary: #8B5CF6;
     --primary-hover: #7C3AED;
     --primary-light: rgba(139, 92, 246, 0.1);
 }
 
 [data-color="rose"] {
+    --primary-fill: #be123c;
+    --primary-fill-hover: #9f1239;
     --primary: #F43F5E;
     --primary-hover: #E11D48;
     --primary-light: rgba(244, 63, 94, 0.1);
 }
 
 [data-color="orange"] {
+    --primary-fill: #c2410c;
+    --primary-fill-hover: #9a3412;
     --primary: #F97316;
     --primary-hover: #EA580C;
     --primary-light: rgba(249, 115, 22, 0.1);
 }
 
 [data-color="cyan"] {
+    --primary-fill: #0e7490;
+    --primary-fill-hover: #155e75;
     --primary: #06B6D4;
     --primary-hover: #0891B2;
     --primary-light: rgba(6, 182, 212, 0.1);
 }
 
 [data-color="yellow"] {
+    --primary-fill: #a16207;
+    --primary-fill-hover: #854d0e;
     --primary: #EAB308;
     --primary-hover: #CA8A04;
     --primary-light: rgba(234, 179, 8, 0.1);
 }
 
 [data-color="indigo"] {
+    --primary-fill: #4338ca;
+    --primary-fill-hover: #3730a3;
     --primary: #6366F1;
     --primary-hover: #4F46E5;
     --primary-light: rgba(99, 102, 241, 0.1);
 }
 
 [data-color="teal"] {
+    --primary-fill: #0f766e;
+    --primary-fill-hover: #115e59;
     --primary: #14B8A6;
     --primary-hover: #0D9488;
     --primary-light: rgba(20, 184, 166, 0.1);
 }
 
 [data-color="pink"] {
+    --primary-fill: #be185d;
+    --primary-fill-hover: #9d174d;
     --primary: #EC4899;
     --primary-hover: #DB2777;
     --primary-light: rgba(236, 72, 153, 0.1);
@@ -141,4 +163,3 @@
     padding: 0;
     box-sizing: border-box;
 }
-

@@ -3,10 +3,21 @@
  * [v4.4] 성능 최적화 업데이트
  */
 
-const CACHE_NAME = 'messenger-v4';
+const CACHE_NAME = 'messenger-v6';
 const STATIC_ASSETS = [
     '/',
-    '/static/css/style.css',
+    '/static/css/tokens.css',
+    '/static/css/base.css',
+    '/static/css/layout.css',
+    '/static/css/components.css',
+    '/static/css/responsive.css',
+    '/static/css/features/settings-avatars.css',
+    '/static/css/features/messaging.css',
+    '/static/css/features/feedback.css',
+    '/static/css/features/collaboration.css',
+    '/static/css/features/account.css',
+    '/static/css/features/polish.css',
+    '/static/css/ui.css',
     '/static/js/app.js',
     '/static/js/notification.js',
     '/static/js/storage.js',

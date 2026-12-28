@@ -1,60 +1,60 @@
     <!-- 새 대화 모달 -->
-    <div class="modal-overlay" id="newChatModal" role="dialog" aria-modal="true" aria-labelledby="newChatModalTitle">
+    <dialog class="modal-overlay" id="newChatModal" aria-labelledby="newChatModalTitle">
         <div class="modal">
             <div class="modal-header">
                 <h3 id="newChatModalTitle">새 대화 시작</h3>
-                <button class="modal-close" id="closeNewChatModal">✕</button>
+                <button type="button" class="modal-close" id="closeNewChatModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="form-group">
-                <label>대화방 이름 (그룹 채팅 시)</label>
+                <label for="roomName">대화방 이름 (그룹 채팅 시)</label>
                 <input type="text" id="roomName" placeholder="대화방 이름">
             </div>
-            <div class="form-group"><label>참여자 선택</label></div>
+            <div class="form-group"><span class="field-label">참여자 선택</span></div>
             <div class="user-list" id="userList"></div>
-            <button class="btn btn-primary" id="createRoomBtn" style="margin-top:16px;">대화 시작</button>
+            <button type="button" class="btn btn-primary" id="createRoomBtn" style="margin-top:16px;">대화 시작</button>
         </div>
-    </div>
+    </dialog>
 
     <!-- 초대 모달 -->
-    <div class="modal-overlay" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+    <dialog class="modal-overlay" id="inviteModal" aria-labelledby="inviteModalTitle" data-light-dismiss>
         <div class="modal">
             <div class="modal-header">
                 <h3 id="inviteModalTitle">멤버 초대</h3>
-                <button class="modal-close" id="closeInviteModal">✕</button>
+                <button type="button" class="modal-close" id="closeInviteModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="user-list" id="inviteUserList"></div>
-            <button class="btn btn-primary" id="confirmInviteBtn" style="margin-top:16px;">초대하기</button>
+            <button type="button" class="btn btn-primary" id="confirmInviteBtn" style="margin-top:16px;">초대하기</button>
         </div>
-    </div>
+    </dialog>
 
     <!-- 멤버 보기 모달 -->
-    <div class="modal-overlay" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="membersModalTitle">
+    <dialog class="modal-overlay" id="membersModal" aria-labelledby="membersModalTitle" data-light-dismiss>
         <div class="modal">
             <div class="modal-header">
                 <h3 id="membersModalTitle">👥 대화방 멤버</h3>
-                <button class="modal-close" id="closeMembersModal">✕</button>
+                <button type="button" class="modal-close" id="closeMembersModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="members-info" id="membersInfo">
                 <div class="members-count"></div>
             </div>
             <div class="user-list members-list" id="membersList"></div>
             <div class="modal-footer" style="margin-top:16px; display:flex; gap:8px;">
-                <button class="btn btn-secondary" id="closeMembersBtn" style="flex:1;">닫기</button>
-                <button class="btn btn-danger" id="leaveFromMembersBtn" style="flex:1;">🚪 대화방 나가기</button>
+                <button type="button" class="btn btn-secondary" id="closeMembersBtn" style="flex:1;">닫기</button>
+                <button type="button" class="btn btn-danger" id="leaveFromMembersBtn" style="flex:1;">🚪 대화방 나가기</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- 프로필 수정 모달 -->
-    <div class="modal-overlay" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <dialog class="modal-overlay" id="profileModal" aria-labelledby="profileModalTitle">
         <div class="modal">
             <div class="modal-header">
                 <h3 id="profileModalTitle">⚙ 프로필 수정</h3>
-                <button class="modal-close" id="closeProfileModal">✕</button>
+                <button type="button" class="modal-close" id="closeProfileModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="modal-tabs">
-                <button class="modal-tab active" data-tab="profile">프로필 정보</button>
-                <button class="modal-tab" data-tab="security">계정 보안</button>
+                <button type="button" class="modal-tab active" data-tab="profile">프로필 정보</button>
+                <button type="button" class="modal-tab" data-tab="security">계정 보안</button>
             </div>
 
             <!-- 탭 1: 프로필 정보 -->
@@ -66,8 +66,8 @@
                         </div>
                         <input type="file" id="profileImageInput" accept="image/*,.heic,.heif" style="display:none;">
                         <div class="profile-image-buttons">
-                            <button class="btn btn-secondary" id="changeProfileImageBtn">📷 사진 변경</button>
-                            <button class="btn btn-danger" id="deleteProfileImageBtn">🗑 기본 이미지</button>
+                            <button type="button" class="btn btn-secondary" id="changeProfileImageBtn">📷 사진 변경</button>
+                            <button type="button" class="btn btn-danger" id="deleteProfileImageBtn">🗑 기본 이미지</button>
                         </div>
                     </div>
                     <div class="profile-form">
@@ -82,7 +82,7 @@
                     </div>
                 </div>
                 <div class="modal-footer" style="margin-top:16px;">
-                    <button class="btn btn-primary" id="saveProfileBtn">💾 저장</button>
+                    <button type="button" class="btn btn-primary" id="saveProfileBtn">💾 저장</button>
                 </div>
             </div>
 
@@ -91,18 +91,18 @@
                 <div class="security-section">
                     <h4>🔒 비밀번호 변경</h4>
                     <div class="form-group">
-                        <label>현재 비밀번호</label>
-                        <input type="password" id="currentPassword" placeholder="현재 비밀번호">
+                        <label for="currentPassword">현재 비밀번호</label>
+                        <input type="password" id="currentPassword" autocomplete="current-password" placeholder="현재 비밀번호">
                     </div>
                     <div class="form-group">
-                        <label>새 비밀번호</label>
-                        <input type="password" id="newPassword" placeholder="8자 이상 (영문+숫자)">
+                        <label for="newPassword">새 비밀번호</label>
+                        <input type="password" id="newPassword" autocomplete="new-password" placeholder="8자 이상 (영문+숫자)">
                     </div>
                     <div class="form-group">
-                        <label>새 비밀번호 확인</label>
-                        <input type="password" id="newPasswordConfirm" placeholder="새 비밀번호 확인">
+                        <label for="newPasswordConfirm">새 비밀번호 확인</label>
+                        <input type="password" id="newPasswordConfirm" autocomplete="new-password" placeholder="새 비밀번호 확인">
                     </div>
-                    <button class="btn btn-primary" id="changePasswordBtn">비밀번호 변경</button>
+                    <button type="button" class="btn btn-primary" id="changePasswordBtn">비밀번호 변경</button>
                 </div>
 
                 <hr style="border:0; border-top:1px solid var(--border); margin:24px 0;">
@@ -112,27 +112,27 @@
                     <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
                         탈퇴 시 모든 대화방에서 나가며, 계정 정보가 영구적으로 삭제됩니다. 작성한 메시지는 보존됩니다.
                     </p>
-                    <button class="btn btn-danger" id="deleteAccountBtn">회원 탈퇴</button>
+                    <button type="button" class="btn btn-danger" id="deleteAccountBtn">회원 탈퇴</button>
                 </div>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- 설정 모달 -->
-    <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <dialog class="modal-overlay" id="settingsModal" aria-labelledby="settingsModalTitle" data-light-dismiss>
         <div class="modal" style="max-width: 480px;">
             <div class="modal-header">
                 <h3 id="settingsModalTitle">🎨 화면 설정</h3>
-                <button class="modal-close" id="closeSettingsModal">✕</button>
+                <button type="button" class="modal-close" id="closeSettingsModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="settings-content">
                 <!-- 테마 모드 -->
                 <div class="settings-section">
                     <div class="settings-section-title">테마 모드</div>
                     <div class="theme-toggle">
-                        <button class="theme-toggle-btn" data-theme="dark">🌙 다크</button>
-                        <button class="theme-toggle-btn" data-theme="light">☀️ 라이트</button>
-                        <button class="theme-toggle-btn" data-theme="system">💻 시스템</button>
+                        <button type="button" class="theme-toggle-btn" data-theme="dark">🌙 다크</button>
+                        <button type="button" class="theme-toggle-btn" data-theme="light">☀️ 라이트</button>
+                        <button type="button" class="theme-toggle-btn" data-theme="system">💻 시스템</button>
                     </div>
                 </div>
 
@@ -140,16 +140,16 @@
                 <div class="settings-section">
                     <div class="settings-section-title">테마 색상</div>
                     <div class="color-palette">
-                        <div class="color-option" data-color="emerald" title="Emerald"></div>
-                        <div class="color-option" data-color="ocean" title="Ocean"></div>
-                        <div class="color-option" data-color="purple" title="Purple"></div>
-                        <div class="color-option" data-color="rose" title="Rose"></div>
-                        <div class="color-option" data-color="orange" title="Orange"></div>
-                        <div class="color-option" data-color="cyan" title="Cyan"></div>
-                        <div class="color-option" data-color="yellow" title="Yellow"></div>
-                        <div class="color-option" data-color="indigo" title="Indigo"></div>
-                        <div class="color-option" data-color="teal" title="Teal"></div>
-                        <div class="color-option" data-color="pink" title="Pink"></div>
+                        <button type="button" class="color-option" data-color="emerald" title="에메랄드" aria-label="에메랄드"></button>
+                        <button type="button" class="color-option" data-color="ocean" title="파랑" aria-label="파랑"></button>
+                        <button type="button" class="color-option" data-color="purple" title="보라" aria-label="보라"></button>
+                        <button type="button" class="color-option" data-color="rose" title="장미" aria-label="장미"></button>
+                        <button type="button" class="color-option" data-color="orange" title="주황" aria-label="주황"></button>
+                        <button type="button" class="color-option" data-color="cyan" title="청록" aria-label="청록"></button>
+                        <button type="button" class="color-option" data-color="yellow" title="노랑" aria-label="노랑"></button>
+                        <button type="button" class="color-option" data-color="indigo" title="남색" aria-label="남색"></button>
+                        <button type="button" class="color-option" data-color="teal" title="틸" aria-label="틸"></button>
+                        <button type="button" class="color-option" data-color="pink" title="분홍" aria-label="분홍"></button>
                     </div>
                 </div>
 
@@ -157,31 +157,31 @@
                 <div class="settings-section">
                     <div class="settings-section-title">채팅 배경</div>
                     <div class="bg-options">
-                        <div class="bg-option" data-bg="none" title="없음">✕</div>
-                        <div class="bg-option" data-bg="dots" title="도트"></div>
-                        <div class="bg-option" data-bg="grid" title="그리드"></div>
-                        <div class="bg-option" data-bg="gradient1" title="그라데이션"></div>
+                        <button type="button" class="bg-option" data-bg="none" title="없음" aria-label="없음">✕</button>
+                        <button type="button" class="bg-option" data-bg="dots" title="도트" aria-label="도트"></button>
+                        <button type="button" class="bg-option" data-bg="grid" title="그리드" aria-label="그리드"></button>
+                        <button type="button" class="bg-option" data-bg="gradient1" title="그라데이션" aria-label="그라데이션"></button>
                     </div>
                 </div>
             </div>
             <div class="modal-footer" style="margin-top:16px;">
-                <button class="btn btn-secondary" id="resetSettingsBtn" style="margin-right:8px;">기본값</button>
-                <button class="btn btn-primary" id="closeSettingsBtn">닫기</button>
+                <button type="button" class="btn btn-secondary" id="resetSettingsBtn" style="margin-right:8px;">기본값</button>
+                <button type="button" class="btn btn-primary" id="closeSettingsBtn">닫기</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- 도움말 모달 -->
-    <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <dialog class="modal-overlay" id="helpModal" aria-labelledby="helpModalTitle" data-light-dismiss>
         <div class="modal" style="max-width: 520px;">
             <div class="modal-header">
                 <h3 id="helpModalTitle">❓ 도움말</h3>
-                <button class="modal-close" id="closeHelpModal">✕</button>
+                <button type="button" class="modal-close" id="closeHelpModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
-            <div class="help-content" style="max-height: 400px; overflow-y: auto;">
+            <div class="help-content" tabindex="0" role="region" aria-label="도움말 내용" style="max-height: 400px; overflow-y: auto;">
                 <div class="help-section">
-                    <h4>🔐 종단간 암호화 (E2E)</h4>
-                    <p>모든 메시지는 종단간 암호화되어 서버에서도 내용을 볼 수 없습니다.</p>
+                    <h4>🔐 메시지 암호화</h4>
+                    <p>메시지는 대화방 키로 암호화되어 전송·저장됩니다. 방 키는 서버가 관리하므로 종단간(E2E) 암호화는 아닙니다.</p>
                 </div>
                 <div class="help-section">
                     <h4>💬 기본 사용법</h4>
@@ -226,76 +226,76 @@
                 </div>
             </div>
             <div class="modal-footer" style="margin-top:16px;">
-                <button class="btn btn-primary" id="closeHelpBtn">닫기</button>
+                <button type="button" class="btn btn-primary" id="closeHelpBtn">닫기</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- 연결 상태 표시 -->
-    <div class="connection-status" id="connectionStatus">
+    <div class="connection-status" id="connectionStatus" role="status">
         <span class="status-dot"></span>
         <span class="status-text">연결 중...</span>
     </div>
 
     <!-- 이미지 라이트박스 -->
-    <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-        <button class="lightbox-nav lightbox-prev" onclick="prevImage()">◀</button>
-        <img class="lightbox-content" id="lightboxImage" src="" alt="">
-        <button class="lightbox-nav lightbox-next" onclick="nextImage()">▶</button>
-    </div>
+    <dialog class="lightbox" id="lightbox" aria-label="이미지 보기">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <button type="button" class="lightbox-nav lightbox-prev" onclick="prevImage()" aria-label="이전 이미지"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <img class="lightbox-content" id="lightboxImage" alt="확대한 첨부 이미지">
+        <button type="button" class="lightbox-nav lightbox-next" onclick="nextImage()" aria-label="다음 이미지"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </dialog>
 
     <!-- v4.0 투표 생성 모달 -->
-    <div class="modal-overlay" id="pollModal" role="dialog" aria-modal="true" aria-labelledby="pollModalTitle">
+    <dialog class="modal-overlay" id="pollModal" aria-labelledby="pollModalTitle">
         <div class="modal" style="max-width: 500px;">
             <div class="modal-header">
                 <h3 id="pollModalTitle">📋 투표 만들기</h3>
-                <button class="modal-close" id="closePollModal">✕</button>
+                <button type="button" class="modal-close" id="closePollModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="form-group">
-                <label>질문</label>
+                <label for="pollQuestion">질문</label>
                 <input type="text" id="pollQuestion" placeholder="투표 질문을 입력하세요" maxlength="200">
             </div>
             <div class="form-group">
                 <label>옵션 <span class="option-count">(2~10개)</span></label>
                 <div id="pollOptions">
-                    <div class="poll-option-input"><input type="text" placeholder="옵션 1" maxlength="100"></div>
-                    <div class="poll-option-input"><input type="text" placeholder="옵션 2" maxlength="100"></div>
+                    <div class="poll-option-input"><input type="text" placeholder="옵션 1" maxlength="100" aria-label="옵션 1"></div>
+                    <div class="poll-option-input"><input type="text" placeholder="옵션 2" maxlength="100" aria-label="옵션 2"></div>
                 </div>
-                <button class="btn btn-secondary btn-sm" id="addPollOption" style="margin-top:8px;">➕ 옵션 추가</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="addPollOption" style="margin-top:8px;">➕ 옵션 추가</button>
             </div>
             <div class="form-group checkbox-group">
                 <label><input type="checkbox" id="pollMultiple"> 복수 선택 허용</label>
                 <label><input type="checkbox" id="pollAnonymous"> 익명 투표</label>
             </div>
-            <button class="btn btn-primary" id="createPollBtn" style="margin-top:16px;">투표 생성</button>
+            <button type="button" class="btn btn-primary" id="createPollBtn" style="margin-top:16px;">투표 생성</button>
         </div>
-    </div>
+    </dialog>
 
     <!-- v4.0 파일 저장소 모달 -->
-    <div class="modal-overlay" id="filesModal">
+    <dialog class="modal-overlay" id="filesModal" aria-labelledby="filesModalTitle" data-light-dismiss>
         <div class="modal" style="max-width: 600px;">
             <div class="modal-header">
-                <h3>📁 파일 저장소</h3>
-                <button class="modal-close" id="closeFilesModal">✕</button>
+                <h3 id="filesModalTitle">📁 파일 저장소</h3>
+                <button type="button" class="modal-close" id="closeFilesModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="file-filter-tabs">
-                <button class="file-tab active" data-type="">전체</button>
-                <button class="file-tab" data-type="image">🖼 사진</button>
-                <button class="file-tab" data-type="file">📄 파일</button>
+                <button type="button" class="file-tab active" data-type="">전체</button>
+                <button type="button" class="file-tab" data-type="image">🖼 사진</button>
+                <button type="button" class="file-tab" data-type="file">📄 파일</button>
             </div>
             <div class="file-storage-list" id="fileStorageList">
                 <div class="empty-files">파일이 없습니다</div>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- v4.0 알림 설정 모달 -->
-    <div class="modal-overlay" id="notificationSettingsModal">
+    <dialog class="modal-overlay" id="notificationSettingsModal" aria-labelledby="notificationSettingsModalTitle" data-light-dismiss>
         <div class="modal" style="max-width: 400px;">
             <div class="modal-header">
-                <h3>🔔 알림 설정</h3>
-                <button class="modal-close" id="closeNotificationSettingsModal">✕</button>
+                <h3 id="notificationSettingsModalTitle">🔔 알림 설정</h3>
+                <button type="button" class="modal-close" id="closeNotificationSettingsModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="notification-settings">
                 <div class="setting-item">
@@ -323,28 +323,28 @@
                     </label>
                 </div>
             </div>
-            <button class="btn btn-primary" id="saveNotificationSettings" style="margin-top:16px;">저장</button>
+            <button type="button" class="btn btn-primary" id="saveNotificationSettings" style="margin-top:16px;">저장</button>
         </div>
-    </div>
+    </dialog>
 
     <!-- v4.0 고급 검색 모달 -->
-    <div class="modal-overlay" id="advancedSearchModal">
+    <dialog class="modal-overlay" id="advancedSearchModal" aria-labelledby="advancedSearchModalTitle" data-light-dismiss>
         <div class="modal" style="max-width: 500px;">
             <div class="modal-header">
-                <h3>🔍 고급 검색</h3>
-                <button class="modal-close" id="closeAdvancedSearchModal">✕</button>
+                <h3 id="advancedSearchModalTitle">🔍 고급 검색</h3>
+                <button type="button" class="modal-close" id="closeAdvancedSearchModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="form-group">
-                <label>검색어</label>
+                <label for="advSearchQuery">검색어</label>
                 <input type="text" id="advSearchQuery" placeholder="검색할 내용">
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label>시작 날짜</label>
+                    <label for="advSearchDateFrom">시작 날짜</label>
                     <input type="date" id="advSearchDateFrom">
                 </div>
                 <div class="form-group">
-                    <label>종료 날짜</label>
+                    <label for="advSearchDateTo">종료 날짜</label>
                     <input type="date" id="advSearchDateTo">
                 </div>
             </div>
@@ -354,22 +354,22 @@
                     <span>파일/이미지만</span>
                 </label>
             </div>
-            <button class="btn btn-primary" id="doAdvancedSearch" style="margin-top:16px;">검색</button>
+            <button type="button" class="btn btn-primary" id="doAdvancedSearch" style="margin-top:16px;">검색</button>
             <div id="advancedSearchResults" class="search-results"
                 style="margin-top:16px; max-height:300px; overflow-y:auto;"></div>
         </div>
-    </div>
+    </dialog>
 
     <!-- v4.0 관리자 설정 모달 -->
-    <div class="modal-overlay" id="adminModal">
+    <dialog class="modal-overlay" id="adminModal" aria-labelledby="adminModalTitle" data-light-dismiss>
         <div class="modal" style="max-width: 450px;">
             <div class="modal-header">
-                <h3>👑 관리자 설정</h3>
-                <button class="modal-close" id="closeAdminModal">✕</button>
+                <h3 id="adminModalTitle">👑 관리자 설정</h3>
+                <button type="button" class="modal-close" id="closeAdminModal" aria-label="닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
             <div class="admin-settings">
                 <div id="adminMemberList" class="user-list"></div>
             </div>
         </div>
-    </div>
+    </dialog>
 

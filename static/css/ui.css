@@ -1,0 +1,266 @@
+/* ==========================================================================
+   2026-12 UI/UX 정비 레이어 (docs/UI_UX_AUDIT_AND_PLAN.md)
+   templates/index.html 에서 마지막에 불러옵니다.
+   ========================================================================== */
+
+/* ---------- 테마/브라우저 UI ---------- */
+:root { color-scheme: dark; accent-color: var(--primary); }
+:root[data-theme="light"] {
+    color-scheme: light;
+    --text-muted: #475569;
+    --primary: var(--primary-fill);
+    --primary-hover: var(--primary-fill-hover);
+}
+html { scrollbar-color: rgba(148, 163, 184, .55) transparent; }
+::selection { background: var(--primary-fill); color: #fff; }
+.chat-input, input, textarea { caret-color: var(--primary); }
+
+/* ---------- 흰 글자를 올리는 면: 4.5:1 이상 ---------- */
+.btn-primary,
+.room-item.active,
+.message.sent .message-bubble,
+.send-btn,
+.skip-link,
+.me-badge,
+.modal-tab.active,
+.file-tab.active,
+.step.active .step-circle,
+.step.completed .step-circle {
+    background: var(--primary-fill);
+    color: #fff;
+}
+.btn-primary:hover, .send-btn:hover { background: var(--primary-fill-hover); }
+.btn-danger, .unread-badge { background: #dc2626; color: #fff; }
+.room-item.active .room-preview,
+.room-item.active .room-time { color: rgba(255, 255, 255, .9); }
+
+/* ---------- 버튼으로 바꾼 요소의 기본 모양 제거 ---------- */
+button.dropdown-item,
+button.context-menu-item,
+.room-context-menu button.context-item {
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    text-align: start;
+}
+button.context-menu-item.danger { color: var(--danger); }
+button.dropdown-item:hover, button.dropdown-item:focus-visible { background: var(--primary-light); }
+button.context-menu-item:hover, button.context-menu-item:focus-visible { background: var(--primary-light); }
+button.online-user { color: #fff; font-family: inherit; }
+button.online-section-header {
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+}
+.online-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.online-section-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+button.reaction-item, button.reaction-badge { color: inherit; font-family: inherit; cursor: pointer; }
+.link-btn {
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    cursor: pointer;
+    padding: 4px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+label.user-item { cursor: pointer; }
+.field-label { display: block; font-size: 14px; color: var(--text-muted); }
+
+/* ---------- 아이콘 ---------- */
+.icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* ---------- 헤더/검색/빈 상태 ---------- */
+h1.chat-header-name { font-size: 16px; }
+.search-box input,
+.search-box input:focus {
+    background: var(--bg-light);
+    border: 1px solid var(--border);
+    box-shadow: none;
+}
+.search-box input:focus { border-color: var(--primary); }
+.search-box input:focus::placeholder { transform: none; }
+.search-box .search-icon { display: flex; }
+.shortcut-hint { margin-top: 24px; font-size: 12px; color: var(--text-muted); }
+.room-list > .empty-state-small { padding: 24px 12px; text-align: center; color: var(--text-muted); line-height: 1.6; }
+.chat-header-info { min-width: 0; }
+.chat-header-info > div:last-child { min-width: 0; }
+.chat-header-name, .chat-header-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 입력창: 테두리는 바깥 한 겹만 ---------- */
+.chat-input-wrapper { align-items: center; border: 1px solid var(--border); box-shadow: none; }
+.chat-input-wrapper:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.chat-input,
+.chat-input:focus,
+.chat-input:focus-visible {
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+    field-sizing: content;
+}
+.chat-input::placeholder { color: var(--text-muted); opacity: 1; }
+.send-btn:hover { transform: none; }
+
+/* ---------- 메시지 액션: 키보드 포커스에서도 표시 ---------- */
+.message:focus-within .message-actions { opacity: 1; visibility: visible; pointer-events: auto; }
+.message-image:focus-visible, .message-reply:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- <dialog> ---------- */
+dialog.modal-overlay,
+dialog.lightbox {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    color: var(--text);
+    overscroll-behavior: contain;
+}
+dialog.modal-overlay { padding: 16px; }
+dialog.modal-overlay[open] { display: flex; }
+dialog.lightbox:not([open]) { display: none; }
+dialog.lightbox[open] { opacity: 1; visibility: visible; }
+dialog::backdrop { background: transparent; }
+.modal { max-height: 85dvh; overscroll-behavior: contain; }
+.modal-close, .lightbox-close, .lightbox-nav { display: flex; align-items: center; justify-content: center; }
+.modal-footer .btn + .btn { margin-top: 8px; }
+.color-palette { padding: 4px; }
+
+dialog.ui-dialog {
+    margin: auto;
+    width: min(420px, calc(100% - 32px));
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg-light);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+dialog.ui-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.ui-dialog h2 { font-size: 18px; margin-bottom: 8px; }
+.ui-dialog p { color: var(--text-muted); line-height: 1.6; overflow-wrap: anywhere; }
+.ui-dialog label { display: block; margin: 16px 0 8px; font-size: 14px; color: var(--text-muted); }
+.ui-dialog input,
+.ui-dialog textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-dark);
+    color: var(--text);
+    font: inherit;
+}
+.ui-dialog textarea { field-sizing: content; min-height: 6lh; max-height: 40dvh; resize: vertical; }
+.ui-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+.ui-dialog-actions .btn { width: auto; min-width: 88px; padding: 10px 18px; }
+.context-menu-item, .message-context-menu { user-select: none; }
+
+/* ---------- 레이아웃: 동적 뷰포트 ---------- */
+body { height: 100dvh; }
+.app-container { height: 100dvh; }
+.auth-container { min-height: 100dvh; overflow-y: auto; }
+
+/* ---------- 모바일: 목록 <-> 대화 ---------- */
+@media (max-width: 768px) {
+    .chat-area { min-width: 0; }
+    .app-container:has(#chatContent.hidden) .chat-area { visibility: hidden; }
+    .chat-header { padding: 10px 12px; gap: 8px; }
+    .chat-header-avatar { display: none; }
+    .chat-header-actions { gap: 4px; }
+    .chat-input-container { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+    .chat-input-wrapper { gap: 4px; }
+    .message-content { max-width: 78%; }
+    .user-section { flex-wrap: wrap; row-gap: 8px; }
+    /* iOS 자동 확대 방지 */
+    input, textarea, select { font-size: max(16px, 1em); }
+}
+
+/* ---------- 터치 대상 ---------- */
+@media (pointer: coarse) {
+    .icon-btn, .send-btn, .modal-close { min-width: 44px; min-height: 44px; }
+    .dropdown-item, .context-menu-item { min-height: 44px; }
+}
+
+/* ---------- 모션 감소 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .btn.loading::after { animation: btnSpin 2s linear infinite !important; }
+}
+
+/* ---------- 강제 색상 모드 ---------- */
+@media (forced-colors: active) {
+    .chat-input-wrapper:focus-within, .room-item[aria-current="true"] { outline: 2px solid Highlight; }
+}
+
+/* ---------- 여러 줄 메시지 ---------- */
+.message-bubble { white-space: pre-wrap; }
+
+/* ---------- 대화 내 검색 바 ---------- */
+.chat-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-light);
+}
+.chat-search-bar:not(.active) { display: none; }
+.chat-search-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-dark);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+.chat-search-bar input:focus-visible { outline: 2px solid var(--primary); outline-offset: -1px; }
+
+/* ---------- 관리자 목록 ---------- */
+#adminMemberList .btn { width: auto; flex-shrink: 0; min-width: 64px; }
+#adminMemberList span { white-space: nowrap; }
+
+/* ---------- 대화방 메뉴는 버튼 아래에 ---------- */
+.chat-header-actions .dropdown-menu { position: absolute !important; top: calc(100% + 8px) !important; bottom: auto !important; left: auto !important; right: 0 !important; }
+
+/* ---------- 대화방 컨텍스트 메뉴 (popover) ---------- */
+.room-context-menu { inset: auto; margin: 0; color: var(--text); }
+.room-context-menu .context-item:focus-visible { background: var(--primary-light); outline: 2px solid var(--primary); outline-offset: -2px; }
+button.dropdown-item:disabled { opacity: .45; cursor: default; }
+button.dropdown-item[hidden] { display: none; }
+@media (pointer: coarse) { .room-context-menu .context-item { min-height: 44px; } }
+
+/* ---------- 암호화 안내 배지 대비 ---------- */
+.auth-box .encryption-badge { color: #6ee7b7; }
+:root[data-theme="light"] .auth-box .encryption-badge { color: var(--primary-fill); }
+
+
+/* ---------- 작은 글자 대비 (라이트) ---------- */
+:root[data-theme="light"] .message-read-indicator { color: #475569; opacity: 1; }
+:root[data-theme="light"] .user-item-status.online { color: #15803d; }

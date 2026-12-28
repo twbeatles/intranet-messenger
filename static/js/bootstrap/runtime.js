@@ -60,20 +60,23 @@ function setupEventListeners() {
     // =========================================================================
     // 인증 관련 이벤트 바인딩
     // =========================================================================
-    var loginBtn = document.getElementById('loginBtn');
-    var registerBtn = document.getElementById('registerBtn');
     var showRegister = document.getElementById('showRegister');
     var showLogin = document.getElementById('showLogin');
-    var loginPassword = document.getElementById('loginPassword');
-    var regNickname = document.getElementById('regNickname');
-    var regPassword = document.getElementById('regPassword');
 
-    // 로그인/회원가입 버튼
-    if (loginBtn && typeof doLogin === 'function') {
-        loginBtn.addEventListener('click', doLogin);
+    // 로그인/회원가입 (Enter와 버튼 모두 form submit 경로)
+    var loginForm = document.getElementById('loginForm');
+    var registerForm = document.getElementById('registerForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (typeof doLogin === 'function') doLogin();
+        });
     }
-    if (registerBtn && typeof doRegister === 'function') {
-        registerBtn.addEventListener('click', doRegister);
+    if (registerForm) {
+        registerForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (typeof doRegister === 'function') doRegister();
+        });
     }
 
     // 폼 전환 링크
@@ -82,29 +85,6 @@ function setupEventListeners() {
     }
     if (showLogin && typeof showLoginForm === 'function') {
         showLogin.addEventListener('click', showLoginForm);
-    }
-
-    // Enter 키로 로그인/회원가입
-    if (loginPassword) {
-        loginPassword.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' && typeof doLogin === 'function') {
-                doLogin();
-            }
-        });
-    }
-    if (regNickname) {
-        regNickname.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' && typeof doRegister === 'function') {
-                doRegister();
-            }
-        });
-    }
-    if (regPassword) {
-        regPassword.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' && typeof doRegister === 'function') {
-                doRegister();
-            }
-        });
     }
 
     // =========================================================================
@@ -116,8 +96,13 @@ function setupEventListeners() {
     }
 
     if (elements.messageInput) {
-        elements.messageInput.addEventListener('keypress', function (e) {
+        elements.messageInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey) {
+                // 한글 IME 조합 확정 Enter는 전송하지 않는다.
+                if (e.isComposing || e.keyCode === 229) return;
+                // 멘션 목록이 열려 있으면 멘션 선택 핸들러가 처리한다.
+                var mention = document.getElementById('mentionAutocomplete');
+                if (mention && !mention.classList.contains('hidden')) return;
                 e.preventDefault();
                 if (typeof sendMessage === 'function') sendMessage();
             }
@@ -146,7 +131,7 @@ function setupEventListeners() {
 
         // 피커 닫기
         document.addEventListener('click', function (e) {
-            if (!elements.emojiPicker.contains(e.target) && e.target !== elements.emojiBtn) {
+            if (!elements.emojiPicker.contains(e.target) && !elements.emojiBtn.contains(e.target)) {
                 elements.emojiPicker.classList.add('hidden');
             }
         });
@@ -193,7 +178,7 @@ function setupEventListeners() {
     var settingsModal = document.getElementById('settingsModal');
     if (settingsBtn && settingsModal) {
         settingsBtn.addEventListener('click', function () {
-            settingsModal.classList.add('active');
+            openModal(settingsModal);
         });
     }
 
@@ -202,7 +187,7 @@ function setupEventListeners() {
     var helpModal = document.getElementById('helpModal');
     if (helpBtn && helpModal) {
         helpBtn.addEventListener('click', function () {
-            helpModal.classList.add('active');
+            openModal(helpModal);
         });
     }
 
@@ -236,7 +221,7 @@ function setupEventListeners() {
         var modal = document.getElementById(binding.modal);
         if (btn && modal) {
             btn.addEventListener('click', function () {
-                modal.classList.remove('active');
+                closeModal(modal);
             });
         }
     });
@@ -251,11 +236,14 @@ function setupEventListeners() {
     if (roomSettingsBtn && roomSettingsMenu) {
         roomSettingsBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            roomSettingsMenu.classList.toggle('active');
+            var open = roomSettingsMenu.classList.toggle('active');
+            roomSettingsBtn.setAttribute('aria-expanded', String(open));
+            if (open && typeof updateRoomOrderMenu === 'function') updateRoomOrderMenu();
         });
         document.addEventListener('click', function (e) {
-            if (!roomSettingsMenu.contains(e.target) && e.target !== roomSettingsBtn) {
+            if (!roomSettingsMenu.contains(e.target) && !roomSettingsBtn.contains(e.target)) {
                 roomSettingsMenu.classList.remove('active');
+                roomSettingsBtn.setAttribute('aria-expanded', 'false');
             }
         });
     }
@@ -265,6 +253,9 @@ function setupEventListeners() {
         { id: 'editRoomNameBtn', fn: 'editRoomName' },
         { id: 'pinRoomBtn', fn: 'togglePinRoom' },
         { id: 'muteRoomBtn', fn: 'toggleMuteRoom' },
+        { id: 'moveRoomUpBtn', fn: 'moveCurrentRoom', args: [-1] },
+        { id: 'moveRoomDownBtn', fn: 'moveCurrentRoom', args: [1] },
+        { id: 'resetRoomOrderBtn', fn: 'resetRoomOrder' },
         { id: 'viewMembersBtn', fn: 'viewMembers' },
         { id: 'createPollBtn2', fn: 'openPollModal' },
         { id: 'viewFilesBtn', fn: 'openFilesModal' },
@@ -276,7 +267,9 @@ function setupEventListeners() {
         var el = document.getElementById(binding.id);
         if (el && typeof window[binding.fn] === 'function') {
             el.addEventListener('click', function () {
-                window[binding.fn]();
+                if (roomSettingsMenu) roomSettingsMenu.classList.remove('active');
+                if (roomSettingsBtn) roomSettingsBtn.setAttribute('aria-expanded', 'false');
+                window[binding.fn].apply(null, binding.args || []);
             });
         }
     });
@@ -290,14 +283,14 @@ function setupEventListeners() {
     // 나가기 버튼
     var leaveRoomBtn = document.getElementById('leaveRoomBtn');
     if (leaveRoomBtn && typeof leaveRoom === 'function') {
-        leaveRoomBtn.addEventListener('click', leaveRoom);
+        leaveRoomBtn.addEventListener('click', function () { leaveRoom(); });
     }
 
     // 멤버 모달에서 나가기 버튼
     var leaveFromMembersBtn = document.getElementById('leaveFromMembersBtn');
     if (leaveFromMembersBtn && typeof leaveRoom === 'function') {
         leaveFromMembersBtn.addEventListener('click', function () {
-            document.getElementById('membersModal').classList.remove('active');
+            closeModal('membersModal');
             leaveRoom();
         });
     }
@@ -323,17 +316,23 @@ function setupEventListeners() {
         mobileMenuBtn.addEventListener('click', function () {
             sidebar.classList.toggle('active');
         });
+        // 모바일: 열린 목록 바깥(대화 영역)을 누르면 닫기
+        var chatArea = document.getElementById('chatArea');
+        if (chatArea) {
+            chatArea.addEventListener('click', function (e) {
+                if (!mobileMenuBtn.contains(e.target)) sidebar.classList.remove('active');
+            });
+        }
     }
 
     // =========================================================================
     // 글로벌 단축키
     // =========================================================================
     document.addEventListener('keydown', function (e) {
-        // ESC 키: 모달 닫기
+        // ESC 키: <dialog>는 브라우저가 닫는다. 나머지 패널만 처리.
         if (e.key === 'Escape') {
-            document.querySelectorAll('.modal-overlay.active').forEach(function (m) {
-                m.classList.remove('active');
-            });
+            var sidebarEl = document.getElementById('sidebar');
+            if (sidebarEl) sidebarEl.classList.remove('active');
             if (typeof closeLightbox === 'function') closeLightbox();
             if (typeof closeChatSearch === 'function') closeChatSearch();
         }
@@ -416,6 +415,8 @@ function initApp() {
 
     // [v4.30] 대화방 목록 이벤트 위임 초기화 (성능 최적화)
     if (typeof initRoomListEvents === 'function') initRoomListEvents();
+    if (typeof initRoomContextMenu === 'function') initRoomContextMenu();
+    if (typeof initRoomDragDrop === 'function') initRoomDragDrop();
 
     // 멘션 기능 초기화 (messages.js)
     if (typeof setupMention === 'function') setupMention();
@@ -428,6 +429,9 @@ function initApp() {
 
     // [v4.35] 메시지 컨텍스트 메뉴 초기화 (messages.js)
     if (typeof initMessageContextMenu === 'function') initMessageContextMenu();
+
+    // 온라인 섹션 접힘 상태 복원
+    if (typeof restoreOnlineSectionState === 'function') restoreOnlineSectionState();
 
     // 스크롤 버튼 설정
     setupScrollToBottom();

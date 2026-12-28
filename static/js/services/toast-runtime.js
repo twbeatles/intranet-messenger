@@ -15,10 +15,11 @@ function initToast() {
     if (!toastContainer) {
         toastContainer = document.createElement('div');
         toastContainer.className = 'toast-container';
-        toastContainer.setAttribute('role', 'alert');
+        toastContainer.setAttribute('role', 'status');
         toastContainer.setAttribute('aria-live', 'polite');
-        document.body.appendChild(toastContainer);
     }
+    var host = (window.getTopModal && window.getTopModal()) || document.body;
+    if (toastContainer.parentNode !== host) host.appendChild(toastContainer);
 }
 
 /**
@@ -49,6 +50,7 @@ function showToast(message, type = 'info', duration = 4000, title = null) {
 
     var toast = document.createElement('div');
     toast.className = 'toast ' + type;
+    if (type === 'error') toast.setAttribute('role', 'alert');
     toast.innerHTML = '<span class="toast-icon">' + icons[type] + '</span>' +
         '<div class="toast-body">' +
         '<div class="toast-title">' + escapeHtml(title || titles[type]) + '</div>' +

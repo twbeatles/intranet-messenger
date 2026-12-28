@@ -1,0 +1,348 @@
+/* 토스트, 스켈레톤, 빈 상태, 대화 내 검색, 접근성, 오프라인. templates/index.html 의 <link> 순서가 곧 적용 순서다. */
+
+/* ============================================================================
+   [NEW] 개선된 토스트 알림 시스템
+   ============================================================================ */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 380px;
+}
+
+.toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+
+    position: relative;
+    overflow: hidden;
+}
+
+.toast.hiding {
+    animation: toastSlideOut 0.3s ease-in forwards;
+}
+
+.toast-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.toast-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.toast-message {
+    font-size: 14px;
+    color: var(--text-muted);
+    word-break: break-word;
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    margin: -4px -4px -4px 0;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.toast-close:hover {
+    background: var(--border);
+    color: var(--text);
+}
+
+.toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--primary);
+    animation: toastProgress 4s linear forwards;
+}
+
+@keyframes toastProgress {
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+.toast.success {
+    border: 1px solid color-mix(in srgb, var(--success) 60%, transparent);
+}
+
+.toast.success .toast-icon {
+    color: var(--success);
+}
+
+.toast.error {
+    border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent);
+}
+
+.toast.error .toast-icon {
+    color: var(--danger);
+}
+
+.toast.warning {
+    border: 1px solid color-mix(in srgb, var(--warning) 60%, transparent);
+}
+
+.toast.warning .toast-icon {
+    color: var(--warning);
+}
+
+.toast.info {
+    border: 1px solid color-mix(in srgb, #3B82F6 60%, transparent);
+}
+
+.toast.info .toast-icon {
+    color: #3B82F6;
+}
+
+/* ============================================================================
+   [NEW] 모달 애니메이션
+   ============================================================================ */
+
+.modal-overlay .modal {
+
+    opacity: 0;
+
+}
+
+/* ============================================================================
+   [NEW] 스크롤 버튼 배지
+   ============================================================================ */
+.scroll-to-bottom-btn {
+    position: relative;
+}
+
+/* ============================================================================
+   [NEW] 스켈레톤 로딩 UI
+   ============================================================================ */
+
+.skeleton-line {
+
+    border-radius: 7px;
+}
+
+.skeleton-line.short {
+    width: 60%;
+}
+
+.skeleton-line.medium {
+    width: 80%;
+}
+
+.skeleton-line.full {
+    width: 100%;
+}
+
+.skeleton-message {
+
+    margin-bottom: 16px;
+}
+
+/* ============================================================================
+   [NEW] 빈 상태 개선
+   ============================================================================ */
+.empty-state-enhanced {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-state-enhanced .empty-illustration {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 24px;
+    background: var(--primary-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    /* [v4.30] 성능 최적화: 애니메이션 시간 단축, will-change 제거 */
+    animation: float 6s ease-in-out infinite;
+}
+
+/* [v4.30] 성능 최적화: 변환 범위 축소 */
+
+.empty-state-enhanced p {
+
+    font-size: 15px;
+    max-width: 300px;
+    margin: 0 auto 24px;
+
+}
+
+.empty-state-enhanced .empty-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+/* ============================================================================
+   [NEW] 키보드 단축키 힌트
+   ============================================================================ */
+.kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-family: monospace;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    box-shadow: 0 2px 0 var(--border);
+}
+
+.shortcut-hint {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-dark);
+    padding: 8px 12px;
+    border-radius: 6px;
+
+    white-space: nowrap;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+}
+
+.icon-btn:hover .shortcut-hint {
+    display: block;
+}
+
+/* ============================================================================
+   [NEW] 대화 내 검색
+   ============================================================================ */
+
+.chat-search-count {
+    font-size: 13px;
+    color: var(--text-muted);
+    min-width: 60px;
+    text-align: center;
+}
+
+.search-highlight.current {
+    background: rgba(234, 179, 8, 0.8);
+    color: #000;
+}
+
+/* ============================================================================
+   [NEW] 접근성 개선
+   ============================================================================ */
+*:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* 고대비 모드 */
+@media (prefers-contrast: high) {
+    :root {
+        --border: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-primary {
+        border: 2px solid var(--primary);
+    }
+}
+
+/* 모션 감소 모드 - [v4.30] 성능 최적화 강화 */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        /* 색/투명도 전환은 유지하고 이동·크기 전환만 끈다 */
+        transition-property: color, background-color, border-color, opacity, visibility !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* 무한 애니메이션 완전 비활성화 */
+    .skeleton,
+.empty-illustration,
+.online-user::before,
+.status-dot::after {
+        animation: none !important;
+    }
+
+    /* backdrop-filter 비활성화 (저사양 기기 성능 향상) */
+    .sidebar,
+    .auth-box {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* ============================================================================
+   [NEW] 오프라인 상태 표시
+   ============================================================================ */
+.offline-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--danger);
+    color: white;
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 14px;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.offline-banner.visible {
+    display: flex;
+}
+
+/* ============================================================================
+   [NEW] 프로필 이미지 스타일 개선
+   ============================================================================ */
+.room-avatar.has-image,
+.user-avatar.has-image,
+.user-item-avatar.has-image,
+.message-avatar.has-image,
+.chat-header-avatar.has-image {
+    overflow: hidden;
+    padding: 0;
+}
+
+.room-avatar.has-image img,
+.user-avatar.has-image img,
+.user-item-avatar.has-image img,
+.message-avatar.has-image img,
+.chat-header-avatar.has-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

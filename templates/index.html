@@ -3,18 +3,47 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔒 사내 메신저 (E2E 암호화)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0f172a">
+    <title>사내 메신저</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        // 첫 페인트 전에 저장된 테마를 적용해 깜빡임을 막는다.
+        (function () {
+            try {
+                var t = JSON.parse(localStorage.getItem('messengerTheme') || '{}');
+                var mode = t.mode || 'dark';
+                if (mode === 'system') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                var root = document.documentElement;
+                root.setAttribute('data-theme', mode);
+                root.setAttribute('data-color', t.color || 'emerald');
+                root.setAttribute('data-chat-bg', t.chatBg || 'none');
+            } catch (e) { }
+        })();
+    </script>
+    <!-- 순서가 곧 cascade 다. 파일을 추가하면 static/sw.js 의 STATIC_ASSETS 에도 넣는다. -->
+    <link rel="stylesheet" href="/static/css/tokens.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/base.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/layout.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/components.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/responsive.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/features/settings-avatars.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/features/messaging.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/features/feedback.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/features/collaboration.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/features/account.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/features/polish.css?v=5.2">
+    <link rel="stylesheet" href="/static/css/ui.css?v=5.2">
     <script src="/static/js/socket.io.min.js"></script>
     <script src="/static/js/crypto-js.min.js"></script>
 </head>
 
 <body>
-    <a href="#messagesContainer" class="skip-link">메인 콘텐츠로 건너뛰기</a>
+    <a href="#chatArea" class="skip-link">메인 콘텐츠로 건너뛰기</a>
     <div id="srAnnouncements" aria-live="polite" aria-atomic="true" class="visually-hidden"></div>
 
+    {% include 'partials/icons.html' %}
     {% include 'partials/auth_panel.html' %}
     {% include 'partials/app_shell.html' %}
     {% include 'partials/modals.html' %}

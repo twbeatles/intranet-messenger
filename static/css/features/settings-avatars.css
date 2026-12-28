@@ -1,0 +1,348 @@
+/* 설정 모달, 채팅 배경, 아바타. templates/index.html 의 <link> 순서가 곧 적용 순서다. */
+
+프로필 사진이 있는 아바타 스타일
+   ============================================ */
+.user-avatar.has-image,
+.user-item-avatar.has-image,
+.message-avatar.has-image {
+    background: none !important;
+    padding: 0 !important;
+}
+
+.user-avatar img,
+.user-item-avatar img,
+.message-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* ============================================
+   설정 모달 스타일
+   ============================================ */
+.settings-content {
+    max-height: calc(85vh - 140px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 8px;
+}
+
+.settings-section {
+    margin-bottom: 24px;
+}
+
+.settings-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.theme-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.theme-toggle-btn {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    background: var(--bg-dark);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.theme-toggle-btn:hover {
+    border-color: var(--primary);
+}
+
+.theme-toggle-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+.color-palette {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.color-option {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+
+    position: relative;
+}
+
+.color-option.active {
+    border-color: var(--text);
+
+}
+
+.color-option.active::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.color-option[data-color="emerald"] {
+    background: #10B981;
+}
+
+.color-option[data-color="ocean"] {
+    background: #3B82F6;
+}
+
+.color-option[data-color="purple"] {
+    background: #8B5CF6;
+}
+
+.color-option[data-color="rose"] {
+    background: #F43F5E;
+}
+
+.color-option[data-color="orange"] {
+    background: #F97316;
+}
+
+.color-option[data-color="cyan"] {
+    background: #06B6D4;
+}
+
+.color-option[data-color="yellow"] {
+    background: #EAB308;
+}
+
+.color-option[data-color="indigo"] {
+    background: #6366F1;
+}
+
+.color-option[data-color="teal"] {
+    background: #14B8A6;
+}
+
+.color-option[data-color="pink"] {
+    background: #EC4899;
+}
+
+.bg-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.bg-option {
+    aspect-ratio: 1.5;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.bg-option:hover {
+    border-color: var(--primary);
+}
+
+.bg-option.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.bg-option[data-bg="none"] {
+    background: var(--bg-dark);
+}
+
+.bg-option[data-bg="dots"] {
+    background: var(--bg-dark);
+    background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+    background-size: 10px 10px;
+}
+
+.bg-option[data-bg="grid"] {
+    background: var(--bg-dark);
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 10px 10px;
+}
+
+.bg-option[data-bg="gradient1"] {
+    background: linear-gradient(135deg, var(--bg-dark), var(--bg-darker));
+}
+
+/* ============================================
+   메시지 컨테이너 배경 적용
+   ============================================ */
+.messages-container {
+    background: var(--chat-bg);
+    background-image: var(--chat-pattern);
+    background-size: var(--chat-pattern-size, auto);
+}
+
+/* ============================================
+   UI 애니메이션 최적화
+   ============================================ */
+.room-item,
+.user-item,
+.message,
+.btn,
+.icon-btn,
+.modal {
+    transition: all var(--transition-fast);
+}
+
+.room-item:hover,
+.user-item:hover {
+    background: var(--bg-light);
+    transform: translateX(4px);
+}
+
+.btn:active,
+.icon-btn:active {
+    transform: scale(0.95);
+}
+
+/* 모달 애니메이션 */
+
+.modal-overlay[open] {
+    animation: fadeIn 0.2s ease;
+}
+
+/* 스크롤 성능 최적화 */
+.messages-container,
+.room-list,
+.user-list {
+    will-change: scroll-position;
+}
+
+/* 호버 효과 개선 */
+.icon-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--primary-light);
+}
+
+/* 아바타에 이미지가 있을 때 */
+.room-avatar.has-image,
+.message-avatar.has-image,
+.user-avatar.has-image,
+.online-user.has-image,
+.profile-image-preview.has-image {
+    background: transparent;
+    color: transparent;
+}
+
+.room-avatar img,
+.message-avatar img,
+.user-avatar img,
+.online-user img,
+.profile-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* 프로필 이미지 미리보기 */
+.profile-image-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.profile-image-preview {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 600;
+    overflow: hidden;
+}
+
+/* 메시지 아바타 크기 조정 */
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+}
+
+/* 대화방 목록 아바타 */
+.room-avatar {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+    overflow: hidden;
+}
+
+/* 사용자 아바타 (사이드바) */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+/* 온라인 사용자 아바타 */
+.online-user {
+    overflow: hidden;
+}

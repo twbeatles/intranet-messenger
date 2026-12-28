@@ -401,7 +401,7 @@ function createMessageElement(msg, isGrouped, isFirstInGroup, isLastInGroup) {
         if (msg.message_type === 'image') {
             var safeFilePathImg = (typeof safeImagePath === 'function') ? safeImagePath(msg.file_path) : msg.file_path;
             if (safeFilePathImg) {
-                content = '<img src="/uploads/' + safeFilePathImg + '" class="message-image" loading="lazy" decoding="async" onclick="openLightbox(this.src)">';
+                content = '<img src="/uploads/' + safeFilePathImg + '" class="message-image" alt="첨부 이미지" loading="lazy" decoding="async" onclick="openLightbox(this.src)" role="button" tabindex="0" data-kbd-click>';
             } else {
                 content = '<div class="message-bubble">[잘못된 이미지 경로]</div>';
             }
@@ -415,7 +415,7 @@ function createMessageElement(msg, isGrouped, isFirstInGroup, isLastInGroup) {
                 '<div class="message-file-name">' + safeFileName + '</div>' +
                 '</div>' +
                 (safeFilePath
-                    ? '<a href="/uploads/' + safeFilePath + '" download="' + safeDownloadName + '" class="icon-btn">⬇</a>'
+                    ? '<a href="/uploads/' + safeFilePath + '" download="' + safeDownloadName + '" class="icon-btn" aria-label="다운로드">⬇</a>'
                     : '') +
                 '</div>';
         } else {
@@ -434,14 +434,14 @@ function createMessageElement(msg, isGrouped, isFirstInGroup, isLastInGroup) {
 
         // 액션 버튼
         var actionsHtml = '<div class="message-actions">' +
-            '<button class="message-action-btn" onclick="setReplyToFromId(' + msg.id + ')" title="답장">↩</button>' +
-            '<button class="message-action-btn" onclick="showReactionPicker(' + msg.id + ', this)" title="리액션">😊</button>';
+            '<button class="message-action-btn" onclick="setReplyToFromId(' + msg.id + ')" title="답장" aria-label="답장">↩</button>' +
+            '<button class="message-action-btn" onclick="showReactionPicker(' + msg.id + ', this)" title="리액션" aria-label="리액션">😊</button>';
 
         if (isSent && msg.message_type !== 'image' && msg.message_type !== 'file') {
-            actionsHtml += '<button class="message-action-btn edit-btn" onclick="editMessage(' + msg.id + ')" title="수정">✏</button>';
+            actionsHtml += '<button class="message-action-btn edit-btn" onclick="editMessage(' + msg.id + ')" title="수정" aria-label="수정">✏</button>';
         }
         if (isSent) {
-            actionsHtml += '<button class="message-action-btn delete-btn" onclick="deleteMessage(' + msg.id + ')" title="삭제">🗑</button>';
+            actionsHtml += '<button class="message-action-btn delete-btn" onclick="deleteMessage(' + msg.id + ')" title="삭제" aria-label="삭제">🗑</button>';
         }
         actionsHtml += '</div>';
 
@@ -462,7 +462,7 @@ function createMessageElement(msg, isGrouped, isFirstInGroup, isLastInGroup) {
                 ? '<div class="reply-text" data-reply-decrypt-pending="1">' + escapeHtml(replyText) + '</div>'
                 : '<div class="reply-text">' + escapeHtml(replyText) + '</div>';
             
-            replyHtml = '<div class="message-reply" onclick="scrollToMessage(' + msg.reply_to + ')" style="cursor:pointer;">' +
+            replyHtml = '<div class="message-reply" onclick="scrollToMessage(' + msg.reply_to + ')" role="button" tabindex="0" data-kbd-click style="cursor:pointer;">' +
                 '<div class="reply-indicator">\u21A9 ' + escapeHtml(msg.reply_sender || '\uC54C \uC218 \uC5C6\uC74C') + '\uB2D8\uC758 \uBA54\uC2DC\uC9C0</div>' +
                 replyTextHtml +
                 '</div>';
@@ -497,10 +497,10 @@ function createMessageElement(msg, isGrouped, isFirstInGroup, isLastInGroup) {
                 var data = grouped[emoji];
                 var activeClass = data.myReaction ? ' active' : '';
                 var titleText = escapeHtml(data.users.join(', '));
-                reactionsHtml += '<span class="reaction-badge' + activeClass + '" onclick="toggleReaction(' + msg.id + ', ' + JSON.stringify(emoji) + ')" title="' + titleText + '">' +
-                    emoji + ' <span class="reaction-count">' + data.count + '</span></span>';
+                reactionsHtml += '<button type="button" class="reaction-badge' + activeClass + '" aria-pressed="' + data.myReaction + '" onclick="toggleReaction(' + msg.id + ', ' + escapeHtml(JSON.stringify(emoji)) + ')" title="' + titleText + '">' +
+                    emoji + ' <span class="reaction-count">' + data.count + '</span></button>';
             }
-            reactionsHtml += '<button class="add-reaction-btn" onclick="showReactionPicker(' + msg.id + ', this)">+</button></div>';
+            reactionsHtml += '<button class="add-reaction-btn" onclick="showReactionPicker(' + msg.id + ', this)" aria-label="리액션 추가">+</button></div>';
         }
 
         // [v4.34] 시간 툴팁 (상세 날짜/시간 표시)
@@ -626,7 +626,7 @@ function handleTyping() {
 /**
  * 메시지 수정
  */
-function editMessage(messageId) {
+async function editMessage(messageId) {
     var msgEl = document.querySelector('[data-message-id="' + messageId + '"]');
     if (!msgEl || !msgEl._messageData) return;
 
@@ -640,9 +640,18 @@ function editMessage(messageId) {
 
     var msg = msgEl._messageData;
     var messageKey = getMessageKey(msg);
-    var currentContent = messageKey && msg.encrypted ? (E2E.decrypt(msg.content, messageKey) || '[\xec\x95\x94\xed\x98\xb8\xed\x99\x94\xeb\x90\x9c \xeb\xa9\x94\xec\x8b\x9c\xec\xa7\x80]') : msg.content;
+    var currentContent = messageKey && msg.encrypted ? (E2E.decrypt(msg.content, messageKey) || '[암호화된 메시지]') : msg.content;
 
-    var newContent = prompt('메시지 수정:', currentContent);
+    var roomId = currentRoom.id;
+    var newContent = await uiPrompt({
+        title: '메시지 수정',
+        label: '내용 (Enter 저장, Shift+Enter 줄바꿈)',
+        value: currentContent,
+        multiline: true,
+        confirmLabel: '저장'
+    });
+    // 대화상자가 열린 사이에 방이 바뀌었으면 중단
+    if (!currentRoom || currentRoom.id !== roomId) return;
     if (newContent === null || newContent.trim() === '' || newContent === currentContent) return;
 
     var encryptedContent = currentRoomKey ? E2E.encrypt(newContent.trim(), currentRoomKey) : newContent.trim();
@@ -658,8 +667,11 @@ function editMessage(messageId) {
 /**
  * 메시지 삭제
  */
-function deleteMessage(messageId) {
-    if (!confirm('이 메시지를 삭제하시겠습니까?')) return;
+async function deleteMessage(messageId) {
+    if (!currentRoom) return;
+    var roomId = currentRoom.id;
+    if (!(await uiConfirm({ title: '메시지 삭제', message: '이 메시지를 삭제하시겠습니까?', confirmLabel: '삭제', danger: true }))) return;
+    if (!currentRoom || currentRoom.id !== roomId) return;
 
     // [v4.22] socket 연결 확인 (CLAUDE.md 가이드라인)
     if (!socket || !socket.connected) {
@@ -737,7 +749,7 @@ function handleMessageEdited(data) {
         msgEl._messageData.key_version = data.key_version || msgEl._messageData.key_version;
 
         var messageKey = getMessageKey(msgEl._messageData);
-        var decrypted = messageKey && data.encrypted ? (E2E.decrypt(data.content, messageKey) || '[\xec\x95\x94\xed\x98\xb8\xed\x99\x94\xeb\x90\x9c \xeb\xa9\x94\xec\x8b\x9c\xec\xa7\x80]') : data.content;
+        var decrypted = messageKey && data.encrypted ? (E2E.decrypt(data.content, messageKey) || '[암호화된 메시지]') : data.content;
 
         var bubble = msgEl.querySelector('.message-bubble');
         if (bubble) {
@@ -883,7 +895,7 @@ function setupMention() {
                 e.preventDefault();
                 mentionSelectedIndex = Math.max(mentionSelectedIndex - 1, 0);
                 updateMentionSelection();
-            } else if (e.key === 'Enter' && mentionUsers.length > 0) {
+            } else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && mentionUsers.length > 0) {
                 e.preventDefault();
                 selectMention(mentionUsers[mentionSelectedIndex]);
             } else if (e.key === 'Escape') {
@@ -1088,9 +1100,9 @@ function updateMessageReactions(messageId, reactions) {
                 isMine = r.user_id === currentUser.id;
             }
         }
-        return '<span class="reaction-item' + (isMine ? ' my-reaction' : '') + '" onclick="toggleReaction(' + messageId + ', \'' + r.emoji + '\')">' +
-            '<span>' + r.emoji + '</span><span class="reaction-count">' + r.count + '</span>' +
-            '</span>';
+        return '<button type="button" class="reaction-item' + (isMine ? ' my-reaction' : '') + '" aria-pressed="' + isMine + '" onclick="toggleReaction(' + messageId + ', ' + escapeHtml(JSON.stringify(r.emoji)) + ')">' +
+            '<span>' + escapeHtml(r.emoji) + '</span><span class="reaction-count">' + r.count + '</span>' +
+            '</button>';
     }).join('');
 }
 
@@ -1294,23 +1306,23 @@ function showMessageContextMenu(e, messageEl) {
     var menuHtml = '';
 
     // 답장
-    menuHtml += '<div class="context-menu-item" data-action="reply" role="menuitem">↩ 답장</div>';
+    menuHtml += '<button type="button" class="context-menu-item" data-action="reply" role="menuitem">↩ 답장</button>';
 
     // 공지로 설정 (텍스트 메시지만)
     if (msgData.message_type === 'text') {
-        menuHtml += '<div class="context-menu-item" data-action="pin" role="menuitem">📌 공지로 설정</div>';
+        menuHtml += '<button type="button" class="context-menu-item" data-action="pin" role="menuitem">📌 공지로 설정</button>';
     }
 
     // 리액션
-    menuHtml += '<div class="context-menu-item" data-action="reaction" role="menuitem">😊 리액션 추가</div>';
+    menuHtml += '<button type="button" class="context-menu-item" data-action="reaction" role="menuitem">😊 리액션 추가</button>';
 
     // 내 메시지인 경우 수정/삭제
     if (isSent) {
         menuHtml += '<div class="context-menu-divider"></div>';
         if (msgData.message_type === 'text') {
-            menuHtml += '<div class="context-menu-item" data-action="edit" role="menuitem">✏ 수정</div>';
+            menuHtml += '<button type="button" class="context-menu-item" data-action="edit" role="menuitem">✏ 수정</button>';
         }
-        menuHtml += '<div class="context-menu-item danger" data-action="delete" role="menuitem">🗑 삭제</div>';
+        menuHtml += '<button type="button" class="context-menu-item danger" data-action="delete" role="menuitem">🗑 삭제</button>';
     }
 
     menu.innerHTML = menuHtml;
@@ -1548,10 +1560,9 @@ window.cleanupLazyLoadObserver = cleanupLazyLoadObserver;
 // DOMContentLoaded에서 입력창 개선 초기화
 document.addEventListener('DOMContentLoaded', function () {
     initInputEnhancements();
-    // [v4.34] 모바일인 경우 스와이프 답장 및 사이드바 초기화
+    // [v4.34] 모바일인 경우 스와이프 답장 초기화
     if (window.innerWidth <= 768) {
         initMobileSwipeReply();
-        initMobileSidebar();
     }
 });
 
@@ -1654,67 +1665,5 @@ function cancelSwipe() {
     touchStartY = 0;
 }
 
-// ============================================================================
-// [v4.34] 모바일 사이드바 토글
-// ============================================================================
-
-/**
- * [v4.34] 모바일 사이드바 초기화
- */
-function initMobileSidebar() {
-    // 오버레이가 없으면 생성
-    var overlay = document.querySelector('.sidebar-overlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.className = 'sidebar-overlay';
-        document.body.appendChild(overlay);
-    }
-
-    // 오버레이 클릭시 사이드바 닫기
-    overlay.addEventListener('click', closeMobileSidebar);
-}
-
-/**
- * 모바일 사이드바 열기
- */
-function openMobileSidebar() {
-    var sidebar = document.querySelector('.sidebar');
-    var overlay = document.querySelector('.sidebar-overlay');
-
-    if (sidebar) sidebar.classList.add('open');
-    if (overlay) overlay.classList.add('active');
-
-    document.body.style.overflow = 'hidden';
-}
-
-/**
- * 모바일 사이드바 닫기
- */
-function closeMobileSidebar() {
-    var sidebar = document.querySelector('.sidebar');
-    var overlay = document.querySelector('.sidebar-overlay');
-
-    if (sidebar) sidebar.classList.remove('open');
-    if (overlay) overlay.classList.remove('active');
-
-    document.body.style.overflow = '';
-}
-
-/**
- * 모바일 사이드바 토글
- */
-function toggleMobileSidebar() {
-    var sidebar = document.querySelector('.sidebar');
-    if (sidebar && sidebar.classList.contains('open')) {
-        closeMobileSidebar();
-    } else {
-        openMobileSidebar();
-    }
-}
-
 // 전역 노출
 window.initMobileSwipeReply = initMobileSwipeReply;
-window.initMobileSidebar = initMobileSidebar;
-window.openMobileSidebar = openMobileSidebar;
-window.closeMobileSidebar = closeMobileSidebar;
-window.toggleMobileSidebar = toggleMobileSidebar;
