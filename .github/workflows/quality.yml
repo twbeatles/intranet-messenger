@@ -2,18 +2,42 @@ name: quality
 
 on:
   pull_request:
+    paths-ignore:
+      # 문서 전용 변경에는 CI를 실행하지 않는다 (코드 동작 무관).
+      # 단, branch protection 필수 검사와 함께 쓸 때는
+      # docs-only PR이 required check 없이 skip 처리되므로
+      # 저장소 설정에서 별도 확인이 필요하다.
+      - "**/*.md"
+      - "docs/**"
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  # 수동 재실행/디버깅용
+  workflow_dispatch: {}
+
+# 최소 권한: 체크아웃·캐시 읽기만 필요
+permissions:
+  contents: read
+
+# 같은 PR/브랜치의 오래된 실행은 취소하고 최신만 검증.
+# main push는 배포·상태 기준점이 될 수 있어 취소하지 않는다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   unit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
       # PySide6 wheels link against system GL/EGL libs missing from the
       # minimal ubuntu image (ImportError: libEGL.so.1 broke
@@ -35,15 +59,22 @@ jobs:
   network-e2e:
     # P0: permission boundaries + backup/restore integrity on isolated
     # loopback resources only (no production DB/uploads, no external IdP/AV).
+    # 아래 2개 파일만 여기서 실행한다. 나머지 P0 회귀
+    # (test_project_audit_remediation / test_restore_local /
+    # test_user_deletion / test_upload_tokens / test_message_interleaving)는
+    # E2E 전용 의존성이 필요 없어 unit 잡에서 동일하게 실행되므로
+    # 중복 실행을 없앴다 (커버리지 손실 없음).
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
-      - run: python -m pytest tests/test_room_auth_boundaries.py tests/test_recovery_integrity.py tests/test_project_audit_remediation.py tests/test_restore_local.py tests/test_user_deletion.py tests/test_upload_tokens.py tests/test_message_interleaving.py -q -p no:cacheprovider
+      - run: python -m pytest tests/test_room_auth_boundaries.py tests/test_recovery_integrity.py -q -p no:cacheprovider
       - run: python -m pip install playwright requests python-socketio
       - run: python -m playwright install --with-deps chromium
       - run: python -m pytest tests/test_browser_e2e.py -q -p no:cacheprovider
@@ -54,8 +85,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm

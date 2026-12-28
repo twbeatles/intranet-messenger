@@ -1,6 +1,6 @@
 # 💬 사내 메신저 (Intranet Messenger)
 
-[![Python Version](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)](https://python.org)
+[![Python Version](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D6)](https://github.com)
 [![Framework](https://img.shields.io/badge/Flask-Socket.IO-000000?logo=flask&logoColor=white)](https://flask-socketio.readthedocs.io/)
 [![UI](https://img.shields.io/badge/GUI-PySide6-41CD52?logo=qt&logoColor=white)](https://wiki.qt.io/Qt_for_Python)
@@ -87,7 +87,7 @@
 ## 📦 설치 및 요구 사항
 
 ### 시스템 요구 사항
-- **Python**: 3.9 이상
+- **Python**: 3.15 이상 (CI·Pyright·로컬 실행 기준 통일)
 - **OS**: Windows 10/11 (GUI 및 CLI 완벽 지원), Linux / macOS (CLI 모드 지원)
 - **Node.js** (선택사항, 프론트엔드 정적 코드 검사 시 필요): v20.19 이상 (ESLint 10 요구 사항)
 
@@ -342,7 +342,7 @@ pyright app gui
 # ESLint 코드 스타일 및 린트 검사
 npm run lint:js
 
-# TypeScript/jsconfig 기반 타입 검사
+# TypeScript 7 + jsconfig 기반 타입 검사
 npm run typecheck:js
 
 # 통합 검증
