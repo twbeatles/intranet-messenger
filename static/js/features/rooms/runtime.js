@@ -1075,7 +1075,7 @@ function showRoomContextMenu(e, room) {
 function handleRoomMenuKeydown(e) {
     var items = Array.from(e.currentTarget.querySelectorAll('.context-item'));
     var index = items.indexOf(document.activeElement);
-    var next = null;
+    var next;
 
     if (e.key === 'ArrowDown') next = items[(index + 1) % items.length];
     else if (e.key === 'ArrowUp') next = items[(index - 1 + items.length) % items.length];
