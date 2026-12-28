@@ -35,10 +35,10 @@ function showToast(message, type = 'info', duration = 4000, title = null) {
     initToast();
 
     var icons = {
-        success: '✅',
-        error: '❌',
-        warning: '⚠️',
-        info: 'ℹ️'
+        success: 'check',
+        error: 'close',
+        warning: 'alert',
+        info: 'info'
     };
 
     var titles = {
@@ -51,12 +51,12 @@ function showToast(message, type = 'info', duration = 4000, title = null) {
     var toast = document.createElement('div');
     toast.className = 'toast ' + type;
     if (type === 'error') toast.setAttribute('role', 'alert');
-    toast.innerHTML = '<span class="toast-icon">' + icons[type] + '</span>' +
+    toast.innerHTML = '<span class="toast-icon">' + uiIcon(icons[type] || 'info') + '</span>' +
         '<div class="toast-body">' +
         '<div class="toast-title">' + escapeHtml(title || titles[type]) + '</div>' +
         '<div class="toast-message">' + escapeHtml(message) + '</div>' +
         '</div>' +
-        '<button class="toast-close" aria-label="닫기">✕</button>' +
+        '<button class="toast-close" aria-label="닫기">' + uiIcon('close') + '</button>' +
         '<div class="toast-progress" style="animation-duration:' + duration + 'ms;"></div>';
 
     toast.querySelector('.toast-close').onclick = function () {

@@ -248,6 +248,16 @@ function setupEventListeners() {
         });
     }
 
+    // Esc: 대화방 설정 메뉴를 닫고 버튼으로 포커스를 돌린다.
+    if (roomSettingsBtn && roomSettingsMenu) {
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || !roomSettingsMenu.classList.contains('active')) return;
+            roomSettingsMenu.classList.remove('active');
+            roomSettingsBtn.setAttribute('aria-expanded', 'false');
+            roomSettingsBtn.focus();
+        });
+    }
+
     // 드롭다운 메뉴 항목들
     var dropdownBindings = [
         { id: 'editRoomNameBtn', fn: 'editRoomName' },

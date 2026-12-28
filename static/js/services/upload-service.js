@@ -143,13 +143,13 @@
             var percent = Math.round((event.loaded / event.total) * 100);
             if (percent >= 25 && !progressToastId) {
                 progressToastId = 25;
-                global.showToast('📤 파일 업로드 시작... 25%', 'info');
+                global.showToast('파일 업로드 시작... 25%', 'info');
             } else if (percent >= 50 && progressToastId < 50) {
                 progressToastId = 50;
-                global.showToast('📤 파일 업로드 중... 50%', 'info');
+                global.showToast('파일 업로드 중... 50%', 'info');
             } else if (percent >= 75 && progressToastId < 75) {
                 progressToastId = 75;
-                global.showToast('📤 거의 완료... 75%', 'info');
+                global.showToast('거의 완료... 75%', 'info');
             }
         };
 

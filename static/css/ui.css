@@ -126,7 +126,10 @@ h1.chat-header-name { font-size: 16px; }
 .send-btn:hover { transform: none; }
 
 /* ---------- 메시지 액션: 키보드 포커스에서도 표시 ---------- */
-.message:focus-within .message-actions { opacity: 1; visibility: visible; pointer-events: auto; }
+/* display:none 이면 Tab 이 닿지 않으므로 투명하게만 숨긴다. */
+.message-actions { display: flex; pointer-events: none; }
+.message:hover .message-actions,
+.message:focus-within .message-actions { opacity: 1; transform: none; pointer-events: auto; }
 .message-image:focus-visible, .message-reply:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ---------- <dialog> ---------- */
@@ -264,3 +267,16 @@ button.dropdown-item[hidden] { display: none; }
 /* ---------- 작은 글자 대비 (라이트) ---------- */
 :root[data-theme="light"] .message-read-indicator { color: #475569; opacity: 1; }
 :root[data-theme="light"] .user-item-status.online { color: #15803d; }
+
+/* ---------- 글 사이의 아이콘 ---------- */
+h3 .icon, h4 .icon, li .icon, .btn .icon, .room-preview .icon, .pin-icon .icon, .members-count .icon,
+.encryption-notice .icon, .encryption-badge .icon, .poll-header .icon, .admin-badge .icon, .toast .icon,
+.theme-toggle-btn .icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; }
+.pin-icon .icon { margin-inline-start: 4px; }
+button.dropdown-item, button.context-menu-item, .room-context-menu button.context-item { display: flex; align-items: center; gap: 10px; }
+button.dropdown-item[hidden] { display: none; }
+.empty-illustration .icon { width: 72px; height: 72px; stroke-width: 1.2; color: var(--primary); }
+.drop-overlay-icon .icon { width: 56px; height: 56px; }
+.file-item-icon .icon { width: 28px; height: 28px; }
+
+#changeProfileImageBtn, #deleteProfileImageBtn { white-space: nowrap; }

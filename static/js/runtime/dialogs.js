@@ -159,4 +159,35 @@
     window.getTopModal = getTopModal;
     window.uiConfirm = uiConfirm;
     window.uiPrompt = uiPrompt;
+
+    /** 아이콘 스프라이트(partials/icons.html)를 참조하는 SVG 마크업. */
+    function uiIcon(name) {
+        return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    }
+
+    /** 팝업 메뉴의 방향키/Home/End 이동과 Esc/Tab 닫기. */
+    function bindMenuKeys(menu, close) {
+        menu.addEventListener('keydown', function (e) {
+            var items = Array.from(menu.querySelectorAll('button'));
+            var index = items.indexOf(document.activeElement);
+            var next;
+
+            if (e.key === 'ArrowDown') next = items[(index + 1) % items.length];
+            else if (e.key === 'ArrowUp') next = items[(index - 1 + items.length) % items.length];
+            else if (e.key === 'Home') next = items[0];
+            else if (e.key === 'End') next = items[items.length - 1];
+            else if (e.key === 'Escape' || e.key === 'Tab') {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+                return;
+            } else return;
+
+            e.preventDefault();
+            next.focus();
+        });
+    }
+
+    window.uiIcon = uiIcon;
+    window.bindMenuKeys = bindMenuKeys;
 })();

@@ -129,7 +129,7 @@ components:
 - **Dialogs:** 네이티브 `<dialog>`와 `openModal`/`closeModal`. 확인·입력은 `uiConfirm`/`uiPrompt`.
 - **Menus:** 대화방 메뉴는 `popover`, 방향키·Home·End·Esc 지원.
 - **Toasts:** 옅은 전체 테두리와 아이콘으로 종류를 구분합니다.
-- **Icons:** `templates/partials/icons.html`의 SVG 심볼.
+- **Icons:** `templates/partials/icons.html`의 SVG 심볼. JS에서는 `uiIcon(name)`. 조작 요소에 이모지를 쓰지 않습니다.
 - **Motion:** 등장은 `cubic-bezier(0.16, 1, 0.3, 1)`, 튕김 없음. 모션 감소 설정을 따릅니다.
 
 ## Do's and Don'ts

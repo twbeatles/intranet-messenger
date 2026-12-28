@@ -410,7 +410,7 @@ function createMessageElement(msg, isGrouped, isFirstInGroup, isLastInGroup) {
             var safeFileName = escapeHtml(msg.file_name || '파일');
             var safeDownloadName = escapeHtml(msg.file_name || 'file');
             content = '<div class="message-file">' +
-                '<span>📄</span>' +
+                '<span>' + uiIcon('file') + '</span>' +
                 '<div class="message-file-info">' +
                 '<div class="message-file-name">' + safeFileName + '</div>' +
                 '</div>' +
@@ -804,7 +804,7 @@ function updateReplyPreview() {
             '<div class="reply-preview-sender">' + escapeHtml(replyingTo.sender_name) + '</div>' +
             '<div class="reply-preview-text">' + escapeHtml(replyingTo.content || '[파일]') + '</div>' +
             '</div>' +
-            '<button class="reply-preview-close" onclick="clearReply()">✕</button>' +
+            '<button class="reply-preview-close" onclick="clearReply()" aria-label="답장 취소">' + uiIcon('close') + '</button>' +
             '</div>';
         container.classList.remove('hidden');
     } else {
@@ -1306,33 +1306,40 @@ function showMessageContextMenu(e, messageEl) {
     var menuHtml = '';
 
     // 답장
-    menuHtml += '<button type="button" class="context-menu-item" data-action="reply" role="menuitem">↩ 답장</button>';
+    menuHtml += '<button type="button" class="context-menu-item" data-action="reply" role="menuitem">' + uiIcon('reply') + ' 답장</button>';
 
     // 공지로 설정 (텍스트 메시지만)
     if (msgData.message_type === 'text') {
-        menuHtml += '<button type="button" class="context-menu-item" data-action="pin" role="menuitem">📌 공지로 설정</button>';
+        menuHtml += '<button type="button" class="context-menu-item" data-action="pin" role="menuitem">' + uiIcon('pin') + ' 공지로 설정</button>';
     }
 
     // 리액션
-    menuHtml += '<button type="button" class="context-menu-item" data-action="reaction" role="menuitem">😊 리액션 추가</button>';
+    menuHtml += '<button type="button" class="context-menu-item" data-action="reaction" role="menuitem">' + uiIcon('smile') + ' 리액션 추가</button>';
 
     // 내 메시지인 경우 수정/삭제
     if (isSent) {
         menuHtml += '<div class="context-menu-divider"></div>';
         if (msgData.message_type === 'text') {
-            menuHtml += '<button type="button" class="context-menu-item" data-action="edit" role="menuitem">✏ 수정</button>';
+            menuHtml += '<button type="button" class="context-menu-item" data-action="edit" role="menuitem">' + uiIcon('edit') + ' 수정</button>';
         }
-        menuHtml += '<button type="button" class="context-menu-item danger" data-action="delete" role="menuitem">🗑 삭제</button>';
+        menuHtml += '<button type="button" class="context-menu-item danger" data-action="delete" role="menuitem">' + uiIcon('trash') + ' 삭제</button>';
     }
 
     menu.innerHTML = menuHtml;
     document.body.appendChild(menu);
+    var opener = document.activeElement;
 
     // 위치 설정
     var menuRect = menu.getBoundingClientRect();
     var padding = 10;
     var left = e.clientX;
     var top = e.clientY;
+    // 키보드(Shift+F10)로 연 경우 좌표가 (0, 0)이다.
+    if (!left && !top) {
+        var anchorRect = messageEl.getBoundingClientRect();
+        left = anchorRect.left + 24;
+        top = anchorRect.top + 24;
+    }
 
     // 우측 경계 처리
     if (left + menuRect.width > window.innerWidth - padding) {
@@ -1350,24 +1357,26 @@ function showMessageContextMenu(e, messageEl) {
     menu.querySelectorAll('.context-menu-item').forEach(function (item) {
         item.onclick = function () {
             var action = item.dataset.action;
+            // 대화상자가 닫힐 때 돌아갈 곳이 남도록 먼저 포커스를 되돌린다.
+            closeAndRestore();
             handleContextMenuAction(action, msgData, messageEl);
-            closeMessageContextMenu();
         };
     });
 
-    activeMessageContextMenu = menu;
+    function closeAndRestore() {
+        closeMessageContextMenu();
+        if (opener && opener.isConnected && opener !== document.body) opener.focus();
+    }
+    bindMenuKeys(menu, closeAndRestore);
 
-    // 외부 클릭 또는 ESC로 닫기
+    activeMessageContextMenu = menu;
+    var first = menu.querySelector('.context-menu-item');
+    if (first) first.focus();
+
+    // 외부 클릭으로 닫기
     setTimeout(function () {
         document.addEventListener('click', closeMessageContextMenu, { once: true });
-        document.addEventListener('keydown', handleContextMenuEsc);
     }, 10);
-}
-
-function handleContextMenuEsc(e) {
-    if (e.key === 'Escape') {
-        closeMessageContextMenu();
-    }
 }
 
 function closeMessageContextMenu() {
@@ -1375,7 +1384,6 @@ function closeMessageContextMenu() {
         activeMessageContextMenu.parentNode.removeChild(activeMessageContextMenu);
     }
     activeMessageContextMenu = null;
-    document.removeEventListener('keydown', handleContextMenuEsc);
 }
 
 function handleContextMenuAction(action, msgData, messageEl) {

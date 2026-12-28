@@ -480,7 +480,7 @@ function handleNewMessage(msg) {
 function showMentionNotification(msg) {
     // 토스트 알림
     if (typeof showToast === 'function') {
-        showToast('💬 ' + msg.sender_name + '님이 회원님을 언급했습니다', 'info');
+        showToast(msg.sender_name + '님이 회원님을 언급했습니다', 'info');
     }
 
     // 브라우저 알림 (권한 있는 경우)

@@ -60,13 +60,13 @@ function reconcileRoomList(roomListEl) {
             preview = escapeHtml(room.last_message_preview);
         } else if (room.last_message) {
             var lastMsgType = room.last_message_type || 'text';
-            if (lastMsgType === 'image') preview = '📷 이미지';
-            else if (lastMsgType === 'file') preview = '📎 파일';
-            else if (lastMsgType === 'system') preview = '🔔 시스템메시지';
+            if (lastMsgType === 'image') preview = uiIcon('image') + ' 이미지';
+            else if (lastMsgType === 'file') preview = uiIcon('clip') + ' 파일';
+            else if (lastMsgType === 'system') preview = uiIcon('info') + ' 시스템 메시지';
             else {
                 var s = String(room.last_message || '');
                 var isEncrypted = /^[A-Za-z0-9+/=]{20,}$/.test(s);
-                if (isEncrypted) preview = '🔒 암호화된 메시지';
+                if (isEncrypted) preview = uiIcon('lock') + ' 암호화된 메시지';
                 else {
                     var t = s.length > 25 ? (s.substring(0, 25) + '...') : s;
                     preview = escapeHtml(t);
@@ -76,7 +76,7 @@ function reconcileRoomList(roomListEl) {
         if (typeof preview !== 'string') preview = String(preview);
 
         var pinnedClass = room.pinned ? 'pinned' : '';
-        var pinnedIcon = room.pinned ? '<span class="pin-icon">📌</span>' : '';
+        var pinnedIcon = room.pinned ? '<span class="pin-icon">' + uiIcon('pin') + '</span>' : '';
 
         var avatarUserId = room.type === 'direct' && room.partner ? room.partner.id : room.id;
         var avatarName = room.type === 'direct' && room.partner ? room.partner.nickname : (room.name || '그룹');
@@ -163,13 +163,13 @@ function renderRoomList() {
             var lastMsgType = room.last_message_type || 'text';
             switch (lastMsgType) {
                 case 'image':
-                    preview = '📷 이미지';
+                    preview = uiIcon('image') + ' 이미지';
                     break;
                 case 'file':
-                    preview = '📎 파일';
+                    preview = uiIcon('clip') + ' 파일';
                     break;
                 case 'system':
-                    preview = '📢 시스템 메시지';
+                    preview = uiIcon('info') + ' 시스템 메시지';
                     break;
                 default:
                     // [v4.32] 텍스트 메시지 미리보기 개선
@@ -180,7 +180,7 @@ function renderRoomList() {
                         // 암호화된 메시지인 경우 (Base64 인코딩 패턴 확인)
                         var isEncrypted = /^[A-Za-z0-9+/=]{20,}$/.test(room.last_message);
                         if (isEncrypted) {
-                            preview = '🔒 암호화된 메시지';
+                            preview = uiIcon('lock') + ' 암호화된 메시지';
                         } else {
                             var lastMessageText = room.last_message.length > 25
                                 ? room.last_message.substring(0, 25) + '...'
@@ -198,7 +198,7 @@ function renderRoomList() {
         if (typeof preview !== 'string') preview = String(preview);
 
         var pinnedClass = room.pinned ? 'pinned' : '';
-        var pinnedIcon = room.pinned ? '<span class="pin-icon">📌</span>' : '';
+        var pinnedIcon = room.pinned ? '<span class="pin-icon">' + uiIcon('pin') + '</span>' : '';
 
         // 프로필 이미지 및 색상 처리
         var avatarUserId = room.type === 'direct' && room.partner ? room.partner.id : room.id;
@@ -715,7 +715,7 @@ async function viewMembers() {
 
             if (membersInfo) {
                 membersInfo.innerHTML = '<div class="members-room-name">' + escapeHtml(roomName) + '</div>' +
-                    '<div class="members-count">👥 총 ' + membersCount + '명 참여 중</div>';
+                    '<div class="members-count">' + uiIcon('users') + ' 총 ' + membersCount + '명 참여 중</div>';
             }
 
             // 온라인 우선 정렬
@@ -729,7 +729,7 @@ async function viewMembers() {
                 membersList.innerHTML = sortedMembers.map(function (m) {
                     var isMe = m.id === currentUser.id;
                     var statusClass = m.status === 'online' ? 'online' : 'offline';
-                    var statusText = m.status === 'online' ? '🟢 온라인' : '⚪ 오프라인';
+                    var statusText = m.status === 'online' ? '온라인' : '오프라인';
                     var initial = (m.nickname && m.nickname.length > 0) ? m.nickname[0].toUpperCase() : '?';
                     // [v4.30] XSS 방지: safeImagePath 사용
                     var safePath = m.profile_image && typeof safeImagePath === 'function' ? safeImagePath(m.profile_image) : null;
@@ -1024,14 +1024,14 @@ function showRoomContextMenu(e, room) {
     }
 
     menu.innerHTML =
-        item('open', '💬 열기') +
-        item('pin', room.pinned ? '📌 고정 해제' : '📌 상단 고정') +
-        item('mute', room.muted ? '🔔 알림 켜기' : '🔕 알림 끄기') +
-        (canMoveRoom(room.id, -1) ? item('up', '⬆ 위로 이동') : '') +
-        (canMoveRoom(room.id, 1) ? item('down', '⬇ 아래로 이동') : '') +
-        (hasCustomRoomOrder() ? item('reset-order', '↺ 최근 대화순으로 정렬') : '') +
+        item('open', uiIcon('chat') + ' 열기') +
+        item('pin', uiIcon('pin') + (room.pinned ? ' 고정 해제' : ' 상단 고정')) +
+        item('mute', room.muted ? uiIcon('bell') + ' 알림 켜기' : uiIcon('bell-off') + ' 알림 끄기') +
+        (canMoveRoom(room.id, -1) ? item('up', uiIcon('up') + ' 위로 이동') : '') +
+        (canMoveRoom(room.id, 1) ? item('down', uiIcon('down') + ' 아래로 이동') : '') +
+        (hasCustomRoomOrder() ? item('reset-order', uiIcon('reset') + ' 최근 대화순으로 정렬') : '') +
         '<div class="context-divider" role="separator"></div>' +
-        item('leave', '🚪 나가기', ' danger');
+        item('leave', uiIcon('logout') + ' 나가기', ' danger');
 
     // 랜드마크(aside) 안에 둔다. popover 는 top layer 에 그려지므로 위치에는 영향이 없다.
     (document.getElementById('sidebar') || document.body).appendChild(menu);
@@ -1067,29 +1067,9 @@ function showRoomContextMenu(e, room) {
         }
     });
 
-    menu.addEventListener('keydown', handleRoomMenuKeydown);
+    bindMenuKeys(menu, function () { closeRoomContextMenu(true); });
     var first = menu.querySelector('.context-item');
     if (first) first.focus();
-}
-
-function handleRoomMenuKeydown(e) {
-    var items = Array.from(e.currentTarget.querySelectorAll('.context-item'));
-    var index = items.indexOf(document.activeElement);
-    var next;
-
-    if (e.key === 'ArrowDown') next = items[(index + 1) % items.length];
-    else if (e.key === 'ArrowUp') next = items[(index - 1 + items.length) % items.length];
-    else if (e.key === 'Home') next = items[0];
-    else if (e.key === 'End') next = items[items.length - 1];
-    else if (e.key === 'Escape' || e.key === 'Tab') {
-        e.preventDefault();
-        e.stopPropagation();
-        closeRoomContextMenu(true);
-        return;
-    } else return;
-
-    e.preventDefault();
-    next.focus();
 }
 
 /**

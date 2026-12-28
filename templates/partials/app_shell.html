@@ -39,7 +39,7 @@
         <!-- 채팅 영역 -->
         <main class="chat-area" id="chatArea" tabindex="-1">
             <div class="empty-state empty-state-enhanced" id="emptyState">
-                <div class="empty-illustration" aria-hidden="true">💬</div>
+                <div class="empty-illustration" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></div>
                 <h1>대화를 선택하세요</h1>
                 <p>왼쪽에서 대화를 선택하거나<br>새 대화를 시작하세요</p>
                 <div class="empty-actions">
@@ -63,18 +63,18 @@
                     <div class="chat-header-actions">
                         <button type="button" class="icon-btn" id="roomSettingsBtn" title="대화방 설정" aria-label="대화방 설정" aria-expanded="false" aria-controls="roomSettingsMenu"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
                         <div class="dropdown-menu" id="roomSettingsMenu">
-                            <button type="button" class="dropdown-item" id="editRoomNameBtn">✏️ 대화방 이름 변경</button>
-                            <button type="button" class="dropdown-item" id="pinRoomBtn">📌 <span id="pinRoomText">상단 고정</span></button>
-                            <button type="button" class="dropdown-item" id="muteRoomBtn">🔕 <span id="muteRoomText">알림 끄기</span></button>
-                            <button type="button" class="dropdown-item" id="moveRoomUpBtn">⬆ 목록에서 위로</button>
-                            <button type="button" class="dropdown-item" id="moveRoomDownBtn">⬇ 목록에서 아래로</button>
-                            <button type="button" class="dropdown-item" id="resetRoomOrderBtn" hidden>↺ 최근 대화순으로 정렬</button>
-                            <button type="button" class="dropdown-item" id="viewMembersBtn">👥 멤버 보기</button>
+                            <button type="button" class="dropdown-item" id="editRoomNameBtn"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg> 대화방 이름 변경</button>
+                            <button type="button" class="dropdown-item" id="pinRoomBtn"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> <span id="pinRoomText">상단 고정</span></button>
+                            <button type="button" class="dropdown-item" id="muteRoomBtn"><svg class="icon" aria-hidden="true"><use href="#i-bell-off"/></svg> <span id="muteRoomText">알림 끄기</span></button>
+                            <button type="button" class="dropdown-item" id="moveRoomUpBtn"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg> 목록에서 위로</button>
+                            <button type="button" class="dropdown-item" id="moveRoomDownBtn"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg> 목록에서 아래로</button>
+                            <button type="button" class="dropdown-item" id="resetRoomOrderBtn" hidden><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> 최근 대화순으로 정렬</button>
+                            <button type="button" class="dropdown-item" id="viewMembersBtn"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg> 멤버 보기</button>
                             <div class="dropdown-divider"></div>
-                            <button type="button" class="dropdown-item" id="createPollBtn2">📋 투표 만들기</button>
-                            <button type="button" class="dropdown-item" id="viewFilesBtn">📁 파일 저장소</button>
-                            <button type="button" class="dropdown-item" id="viewPinsBtn">📌 공지 보기</button>
-                            <button type="button" class="dropdown-item" id="adminSettingsBtn">👑 관리자 설정</button>
+                            <button type="button" class="dropdown-item" id="createPollBtn2"><svg class="icon" aria-hidden="true"><use href="#i-poll"/></svg> 투표 만들기</button>
+                            <button type="button" class="dropdown-item" id="viewFilesBtn"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg> 파일 저장소</button>
+                            <button type="button" class="dropdown-item" id="viewPinsBtn"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> 공지 보기</button>
+                            <button type="button" class="dropdown-item" id="adminSettingsBtn"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> 관리자 설정</button>
                         </div>
                         <button type="button" class="icon-btn" id="inviteBtn" title="초대" aria-label="멤버 초대"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"/></svg></button>
                         <button type="button" class="icon-btn" id="leaveRoomBtn" title="나가기" aria-label="대화방 나가기"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></button>
@@ -82,14 +82,14 @@
                 </div>
                 <!-- 공지 배너 -->
                 <div class="pinned-banner hidden" id="pinnedBanner">
-                    <span class="pinned-icon">📌</span>
+                    <span class="pinned-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
                     <span class="pinned-content" id="pinnedContent">공지사항이 여기에 표시됩니다</span>
                     <button type="button" class="pinned-close" id="closePinnedBanner" aria-label="공지 배너 닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
                 </div>
                 <div class="messages-container drop-zone" id="messagesContainer">
                     <div class="drop-overlay" id="dropOverlay">
                         <div class="drop-overlay-content">
-                            <div class="drop-overlay-icon">📁</div>
+                            <div class="drop-overlay-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></div>
                             <div class="drop-overlay-text">파일을 놓아 업로드</div>
                         </div>
                     </div>
@@ -98,7 +98,7 @@
                 <div class="typing-indicator hidden" id="typingIndicator"></div>
                 <div id="replyPreview" class="hidden"></div>
                 <div class="chat-input-container">
-                    <div class="encryption-notice">🔒 메시지는 암호화되어 전송됩니다</div>
+                    <div class="encryption-notice"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> 메시지는 암호화되어 전송됩니다</div>
                     <div class="chat-input-wrapper">
                         <div class="chat-input-actions">
                             <button type="button" class="icon-btn" id="emojiBtn" title="이모지" aria-label="이모지"><svg class="icon" aria-hidden="true"><use href="#i-smile"/></svg></button>

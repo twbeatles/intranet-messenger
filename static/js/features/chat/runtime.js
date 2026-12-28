@@ -289,9 +289,9 @@ function createPollElement(poll) {
                 var diffMinutes = Math.floor(diffMs / (1000 * 60));
                 timeText = diffMinutes + '분 후 마감';
             }
-            deadlineHtml = '<span class="poll-deadline">⏰ ' + timeText + '</span>';
+            deadlineHtml = '<span class="poll-deadline">' + uiIcon('clock') + ' ' + timeText + '</span>';
         } else {
-            deadlineHtml = '<span class="poll-deadline expired">⏰ 마감됨</span>';
+            deadlineHtml = '<span class="poll-deadline expired">' + uiIcon('clock') + ' 마감됨</span>';
         }
     }
 
@@ -317,7 +317,7 @@ function createPollElement(poll) {
     div.innerHTML =
         '<div class="message-content poll-content">' +
         '<div class="poll-header">' +
-        '<span class="poll-icon">📊</span>' +
+        '<span class="poll-icon">' + uiIcon('poll') + '</span>' +
         '<span class="poll-title">' + escapeHtml(poll.question) + '</span>' +
         statusBadge +
         deadlineHtml +
@@ -378,7 +378,7 @@ function renderFileList(files) {
     container.innerHTML = files.map(function (file) {
         var isImage = file.file_type && file.file_type.startsWith('image');
         var safePath = encodeURIComponent(file.file_path || '');
-        var icon = isImage ? '<img src="/uploads/' + safePath + '" alt="">' : '📄';
+        var icon = isImage ? '<img src="/uploads/' + safePath + '" alt="">' : uiIcon('file');
         return '<div class="file-item" data-file-id="' + file.id + '">' +
             '<div class="file-item-icon">' + icon + '</div>' +
             '<div class="file-item-info">' +
@@ -386,8 +386,8 @@ function renderFileList(files) {
             '<div class="file-item-meta">' + escapeHtml(file.uploader_name || '알 수 없음') + ' · ' + formatDate(file.uploaded_at) + '</div>' +
             '</div>' +
             '<div class="file-item-actions">' +
-            '<a href="/uploads/' + safePath + '" download class="icon-btn" title="다운로드">⬇️</a>' +
-            '<button class="icon-btn" onclick="deleteFile(' + file.id + ')" title="삭제">🗑️</button>' +
+            '<a href="/uploads/' + safePath + '" download class="icon-btn" title="다운로드" aria-label="다운로드">' + uiIcon('download') + '</a>' +
+            '<button class="icon-btn" onclick="deleteFile(' + file.id + ')" title="삭제" aria-label="파일 삭제">' + uiIcon('trash') + '</button>' +
             '</div>' +
             '</div>';
     }).join('');
@@ -544,7 +544,7 @@ async function loadAdminMemberList() {
                 '<div style="display:flex; align-items:center; gap:12px;">' +
                 createAvatarHtml(m.nickname, m.profile_image, m.id, 'user-item-avatar') +
                 '<span>' + escapeHtml(m.nickname) + '</span>' +
-                (isAdmin ? '<span class="admin-badge">👑 관리자</span>' : '') +
+                (isAdmin ? '<span class="admin-badge">' + uiIcon('shield') + ' 관리자</span>' : '') +
                 '</div>' +
                 '<button class="btn btn-sm ' + (isAdmin ? 'btn-danger' : 'btn-secondary') + '" ' +
                 'onclick="toggleAdmin(' + m.id + ', ' + !isAdmin + ')">' +
@@ -596,9 +596,9 @@ function openChatSearch() {
         chatSearch.innerHTML =
             '<input type="search" id="chatSearchInput" placeholder="대화 내 검색" aria-label="대화 내 검색">' +
             '<span id="chatSearchCount" class="chat-search-count" role="status"></span>' +
-            '<button type="button" class="icon-btn" onclick="chatSearchPrev()" aria-label="이전 결과">↑</button>' +
-            '<button type="button" class="icon-btn" onclick="chatSearchNext()" aria-label="다음 결과">↓</button>' +
-            '<button type="button" class="icon-btn" onclick="closeChatSearch()" aria-label="검색 닫기">✕</button>';
+            '<button type="button" class="icon-btn" onclick="chatSearchPrev()" aria-label="이전 결과">' + uiIcon('up') + '</button>' +
+            '<button type="button" class="icon-btn" onclick="chatSearchNext()" aria-label="다음 결과">' + uiIcon('down') + '</button>' +
+            '<button type="button" class="icon-btn" onclick="closeChatSearch()" aria-label="검색 닫기">' + uiIcon('close') + '</button>';
         container.after(chatSearch);
 
         // 입력 이벤트
@@ -896,7 +896,7 @@ function initOfflineBanner() {
             offlineBanner = document.createElement('div');
             offlineBanner.className = 'offline-banner';
             offlineBanner.innerHTML =
-                '<span>⚠️ 오프라인 상태입니다</span>' +
+                '<span>' + uiIcon('alert') + ' 오프라인 상태입니다</span>' +
                 '<button class="btn btn-sm" onclick="retryConnection()">다시 시도</button>';
             document.body.prepend(offlineBanner);
         }
